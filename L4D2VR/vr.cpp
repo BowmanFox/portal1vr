@@ -2004,6 +2004,10 @@ void VR::ParseConfigFile()
     parseOrDefault("HudSize", m_HudSize, 4.0f);
     parseOrDefault("HudAlwaysVisible", m_HudAlwaysVisible, false);*/
     parseOrDefault("AimMode", m_AimMode, 2);
+    if (userConfig.count("PortalCrosshair")) parseOrDefault("PortalCrosshair", m_PortalCrosshair, true);
+    if (userConfig.count("PortalCrosshairScale")) parseOrDefault("PortalCrosshairScale", m_PortalCrosshairScale, 1.0f);
+    m_PortalCrosshairScale = std::isfinite(m_PortalCrosshairScale)
+        ? std::clamp(m_PortalCrosshairScale, 0.25f, 4.0f) : 1.0f;
     parseOrDefault("FirstPersonBody", m_FirstPersonBody, true);
     parseOrDefault("FirstPersonBodyHideUpper", m_FirstPersonBodyHideUpper, true);
     parseOrDefault("LeftHandGunGrip", m_LeftHandGunGrip, true);

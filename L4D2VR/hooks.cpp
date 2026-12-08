@@ -20,6 +20,7 @@
 #include "portalcamera.h"
 #include "pickuptrace.h"
 #include "nativepose.h"
+#include "portalcrosshair.h"
 #include <intrin.h>
 #include <iostream>
 #include <mutex>
@@ -58,6 +59,121 @@ static bool s_DrawingLocalPlayerBodyDirect = false;
 static bool s_ActiveFirstPersonBodyPass = false;
 static bool s_InlineBodyDrawEligible = false;
 static bool s_BodyDrawTriggered = false;
+
+// Portal's quickinfo crosshair, drawn into each eye at the projected aim point
+// (see portalcrosshair.h). Materials are the game's own HUD materials; their
+// color/alpha modulation is restored after every draw so the desktop HUD,
+// which shares the material, is unaffected.
+namespace VrCrosshair {
+	using DrawRectFn = void(__thiscall *)(IMatRenderContext *, IMaterial *, int, int, int, int,
+		float, float, float, float, int, int, void *, int, int);
+	using AlphaFn = void(__thiscall *)(IMaterial *, float);
+	using ColorFn = void(__thiscall *)(IMaterial *, float, float, float);
+	using RefFn = void(__thiscall *)(IMaterial *);
+	using HandleFn = void *(__thiscall *)(IClientEntityList *, int);
+	// Verified against Portal's materialsystem.dll CMaterial / CMatRenderContext
+	// vtables: AlphaModulate(float) ret 4, ColorModulate(r,g,b) ret 0xc,
+	// DrawScreenSpaceRectangle(14 arguments) ret 0x38.
+	constexpr size_t kIncrementReferenceCount = 12, kAlphaModulate = 27, kColorModulate = 28;
+	constexpr size_t kDrawScreenSpaceRectangle = 103, kGetClientEntityFromHandle = 7;
+	constexpr size_t kActiveWeaponHandle = 0xde8; // C_BaseCombatCharacter::m_hActiveWeapon
+	template <class F> F Virtual(void *object, size_t index) {
+		return reinterpret_cast<F>(SigScanner::GetVirtualFunction(object, index));
+	}
+	static IMaterial *s_Brackets = nullptr, *s_Dots = nullptr;
+	static uintptr_t s_PortalgunVtable = 0;
+	static bool s_Resolved = false, s_Usable = false;
+	static PortalCrosshair::Pulse s_Pulse;
+	static PortalCrosshair::Gun s_Gun;
+	static bool s_HaveGun = false;
+	static LARGE_INTEGER s_LastFrame = {};
+
+	static bool Resolve(IMaterialSystem *materials)
+	{
+		if (s_Resolved) return s_Usable;
+		s_Resolved = true;
+		s_PortalgunVtable = SigScanner::FindRttiVtable("client.dll", ".?AVC_WeaponPortalgun@@");
+		s_Brackets = materials->FindMaterial("sprites/hud/portal_crosshairs", "Other textures", false);
+		s_Dots = materials->FindMaterial("vgui/white_additive", "Other textures", false);
+		for (IMaterial *m : { s_Brackets, s_Dots })
+			if (m) if (auto addRef = Virtual<RefFn>(m, kIncrementReferenceCount)) addRef(m);
+		s_Usable = s_PortalgunVtable && s_Brackets && s_Dots;
+		PortalVrLog("VR crosshair portalgun vtable=%p brackets=%p dots=%p usable=%d",
+			reinterpret_cast<void *>(s_PortalgunVtable), s_Brackets, s_Dots, s_Usable);
+		return s_Usable;
+	}
+
+	// Once per frame: read the active portal gun and advance the last-placed pulse.
+	static void Update(Game *game, VR *vr)
+	{
+		LARGE_INTEGER now, frequency;
+		QueryPerformanceCounter(&now);
+		QueryPerformanceFrequency(&frequency);
+		float dt = s_LastFrame.QuadPart ? float(double(now.QuadPart - s_LastFrame.QuadPart) / double(frequency.QuadPart)) : 0.0f;
+		s_LastFrame = now;
+		dt = dt < 0.0f ? 0.0f : (dt > 0.25f ? 0.25f : dt);
+		s_HaveGun = false;
+		if (!vr->m_PortalCrosshair || !s_Usable)
+			return;
+		if (!vr->m_DrawCrosshair && Hooks::hkCHudCrosshair_ShouldDraw.isCreated())
+			return;
+		auto *player = reinterpret_cast<unsigned char *>(game->GetLocalPortalPlayer());
+		IClientEntityList *entities = game->m_ClientEntityList;
+		if (!player || !entities || !SigScanner::IsReadable(reinterpret_cast<uintptr_t>(player) + kActiveWeaponHandle, 4))
+			return;
+		int handle;
+		memcpy(&handle, player + kActiveWeaponHandle, sizeof(handle));
+		if (handle == -1)
+			return;
+		auto fromHandle = Virtual<HandleFn>(entities, kGetClientEntityFromHandle);
+		auto *weapon = fromHandle ? reinterpret_cast<unsigned char *>(fromHandle(entities, handle)) : nullptr;
+		if (!weapon || !SigScanner::IsReadable(reinterpret_cast<uintptr_t>(weapon), PortalCrosshair::Field::CanPlacePortal2 + 4)
+			|| *reinterpret_cast<uintptr_t *>(weapon) != s_PortalgunVtable)
+			return;
+		s_Gun = PortalCrosshair::ReadGun(weapon);
+		PortalCrosshair::UpdatePulse(s_Pulse, s_Gun, dt);
+		s_HaveGun = vr->m_AimPos.x != 0 || vr->m_AimPos.y != 0 || vr->m_AimPos.z != 0;
+	}
+
+	static void Draw(IMatRenderContext *context, VR *vr, const CViewSetup &eye, const PortalCamera::Frame &camera)
+	{
+		if (!s_HaveGun || !context)
+			return;
+		auto drawRect = Virtual<DrawRectFn>(context, kDrawScreenSpaceRectangle);
+		auto alpha = Virtual<AlphaFn>(s_Brackets, kAlphaModulate), alphaDots = Virtual<AlphaFn>(s_Dots, kAlphaModulate);
+		auto color = Virtual<ColorFn>(s_Brackets, kColorModulate), colorDots = Virtual<ColorFn>(s_Dots, kColorModulate);
+		if (!drawRect || !alpha || !alphaDots || !color || !colorDots)
+			return;
+		Vector forward, right, up;
+		QAngle::AngleVectors(QAngle(eye.angles.x, eye.angles.y, eye.angles.z), &forward, &right, &up);
+		const Vector aim = camera.Map(vr->m_AimPos);
+		float cx, cy;
+		if (!PortalCrosshair::Project(aim, eye.origin, forward, right, up, eye.fov, eye.m_flAspectRatio,
+				float(eye.width), float(eye.height), cx, cy))
+			return;
+		const float scale = PortalCrosshair::EyeScale(float(eye.width), eye.fov, vr->m_PortalCrosshairScale);
+		if (!(scale > 0.0f))
+			return;
+		PortalCrosshair::Sprite sprites[9];
+		const int count = PortalCrosshair::Layout(s_Gun, s_Pulse, cx, cy, scale, sprites);
+		for (int i = 0; i < count; ++i) {
+			const auto &s = sprites[i];
+			const bool dot = s.image == PortalCrosshair::Image::Dot;
+			IMaterial *material = dot ? s_Dots : s_Brackets;
+			(dot ? colorDots : color)(material, s.color.r / 255.0f, s.color.g / 255.0f, s.color.b / 255.0f);
+			(dot ? alphaDots : alpha)(material, s.color.a / 255.0f);
+			const auto src = PortalCrosshair::Source(s.image);
+			const int w = int(s.w + 0.5f), h = int(s.h + 0.5f);
+			drawRect(context, material, int(s.x), int(s.y), w, h,
+				float(src.x), float(src.y), float(src.x + src.w - 1), float(src.y + src.h - 1),
+				dot ? 1 : PortalCrosshair::TextureWidth, dot ? 1 : PortalCrosshair::TextureHeight, nullptr, 1, 1);
+		}
+		color(s_Brackets, 1.0f, 1.0f, 1.0f);
+		alpha(s_Brackets, 1.0f);
+		colorDots(s_Dots, 1.0f, 1.0f, 1.0f);
+		alphaDots(s_Dots, 1.0f);
+	}
+}
 static bool s_HasLocalPlayerBodyTransform = false;
 static Vector s_LocalPlayerBodyOrigin = {0, 0, 0};
 static QAngle s_LocalPlayerBodyAngles = {0, 0, 0};
@@ -960,6 +1076,8 @@ void __fastcall Hooks::dRenderView(void *ecx, void *edx, CViewSetup &originalSet
 	IMatRenderContext* rndrContext = matSystem->GetRenderContext();
 	if (!rndrContext)
 		return hkRenderView.fOriginal(ecx, setup, nClearFlags, whatToDraw);
+	VrCrosshair::Resolve(matSystem);
+	VrCrosshair::Update(m_Game, m_VR);
 
 	m_VR->m_BindingEyeTexture = VR::Texture_LeftEye;
 	rndrContext->PushRenderTargetAndViewport(
@@ -979,6 +1097,7 @@ void __fastcall Hooks::dRenderView(void *ecx, void *edx, CViewSetup &originalSet
 		s_BodyCameraCenter = m_VR->GetViewOrigin(position);
 		hkRenderView.fOriginal(ecx, leftEyeView, nClearFlags, whatToDraw & ~RENDERVIEW_DRAWHUD);
 	s_ActiveFirstPersonBodyPass = false;
+	VrCrosshair::Draw(rndrContext, m_VR, leftEyeView, portalCamera);
 	s_InlineBodyDrawEligible = false;
 	m_ActiveEyeTexture = nullptr;
 	rndrContext->PopRenderTargetAndViewport();
@@ -1004,6 +1123,7 @@ void __fastcall Hooks::dRenderView(void *ecx, void *edx, CViewSetup &originalSet
 		s_BodyCameraCenter = m_VR->GetViewOrigin(position);
 		hkRenderView.fOriginal(ecx, rightEyeView, nClearFlags, whatToDraw & ~RENDERVIEW_DRAWHUD);
 	s_ActiveFirstPersonBodyPass = false;
+	VrCrosshair::Draw(rndrContext, m_VR, rightEyeView, portalCamera);
 	s_InlineBodyDrawEligible = false;
 	m_ActiveEyeTexture = nullptr;
 	rndrContext->PopRenderTargetAndViewport();
