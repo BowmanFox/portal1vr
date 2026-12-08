@@ -254,6 +254,8 @@ public:
 	float m_HudSize = 4.0f;
 	bool m_HudAlwaysVisible = false;
 	int m_AimMode = 2;
+	bool m_PortalCrosshair = true;
+	float m_PortalCrosshairScale = 1.0f;
 	bool m_FirstPersonBody = true;
 	bool m_FirstPersonBodyHideUpper = true;
 	float m_FirstPersonBodyBackOffset = 8.0f;

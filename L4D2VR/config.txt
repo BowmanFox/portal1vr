@@ -7,6 +7,8 @@ IPDScale=1.0 # Scale of interpupillary distance
 6DOF=true
 AutoCalibration=true # Preserve tracking-origin position/height/heading changes; ease horizontal alignment only with stable tracking and body/head route mismatch
 AimMode=2 # 0 = None, 1 = Crosshair (does not work properly), 2 = Laser sight/beam
+PortalCrosshair=true # Draw Portal's own crosshair (blue/orange brackets, last-placed pips, center dots) at the gun's aim point in each eye
+PortalCrosshairScale=1.0 # 1.0 = the size Portal shows on a 1080p screen at its default FOV
 FirstPersonBody=true # Draw the local player body in the VR eye and desktop mirror views
 FirstPersonBodyBackOffset=8 # Move the first-person torso backward in Source units (0-24); restart Portal after changing
 FirstPersonBodyHideUpper=true # Keep the head and arm branches out of the near-camera view while retaining torso and legs

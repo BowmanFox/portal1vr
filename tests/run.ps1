@@ -10,6 +10,10 @@ New-Item -ItemType Directory -Force $output | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'ABI test build failed.' }
 & (Join-Path $output 'abi.exe')
 if ($LASTEXITCODE -ne 0) { throw 'ABI tests failed.' }
+& cl.exe /nologo /std:c++17 /EHsc /RTC1 /Od /DWIN32 /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS "/I$repository\L4D2VR" "/I$repository\L4D2VR\sdk" (Join-Path $PSScriptRoot 'portal-crosshair.cpp') "/Fe$output\portal-crosshair.exe" "/Fo$output\portal-crosshair.obj"
+if ($LASTEXITCODE -ne 0) { throw 'Portal crosshair test build failed.' }
+& (Join-Path $output 'portal-crosshair.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Portal crosshair tests failed.' }
 & cl.exe /nologo /std:c++17 /EHsc /RTC1 /Od /DWIN32 /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS "/I$repository\L4D2VR" "/I$repository\L4D2VR\sdk" (Join-Path $PSScriptRoot 'overhead-carry-calibration.cpp') "/Fe$output\overhead-carry-calibration.exe" "/Fo$output\overhead-carry-calibration.obj"
 if ($LASTEXITCODE -ne 0) { throw 'Overhead/carry/calibration test build failed.' }
 if ($PortalClient -and $PortalServer) {

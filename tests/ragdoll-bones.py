@@ -49,7 +49,8 @@ class RagdollBones(unittest.TestCase):
 
     def test_shipped_avatar(self):
         report = validate_avatar_zip(Path(__file__).resolve().parents[1] / 'L4D2VR/custom/bowman_portal1.zip')
-        self.assertEqual(report['solids'], 23)
+        # Hyena avatar: one convex hull per ragdoll bone (17); no spring-bone hulls.
+        self.assertEqual(report['solids'], 17)
         self.assertEqual(report['changes'], [])
 
 
