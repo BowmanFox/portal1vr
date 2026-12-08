@@ -76,6 +76,25 @@ gone. The final build was checked again after temporary tracing was removed: 1,8
 stereo frames, successful submits for both eyes, and full-sized source and
 compositor captures. See `validation/runtime-stereo-20260924.json`.
 
+## Crosshair, 2026-12-08
+
+Each eye shows Corehub's own crosshair at the point the portal gun aims at
+(the engine trace from the player's eye along the right controller, which is
+where portals are fired). It follows Corehub's `CHUDQuickInfo::Paint` and
+`C_WeaponPortalgun::DrawCrosshair` (client.dll 0x1e0870 and 0x202070), not
+Portal 1's: the blue and orange outlines at alpha 150, filled in while that
+colour's portal exists, and both halves in one colour when the gun has a
+single portal. Corehub has no surface-placability fill, last-placed pips or
+holding colour. Colours come from the game's `UTIL_Portal_Color`, so co-op
+team colours match. Visibility follows the HUD element's own `ShouldDraw` and
+`hud_quickinfo`. The white five-dot weapon crosshair is drawn as in Portal 1.
+When neither portal can fire, Corehub draws the QuickInfo font's `( )`; that
+glyph pair is not drawn in VR.
+
+Optional `bin\VR\config.txt` keys, as in Portal 1: `PortalCrosshair=false`
+hides it, `PortalCrosshairScale` (0.25-4) resizes it. The installer does not
+create this file. The crosshair has not yet been checked in the headset.
+
 ## Current limits and diagnostics
 
 - The conservative D3D11 submission path uses CPU readback and upload; it may

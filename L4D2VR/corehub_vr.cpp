@@ -17,6 +17,7 @@
 #include "handpose.h"
 #include "firstpersonbody.h"
 #include "sigscanner.h"
+#include "corehubcrosshair.h"
 #include "../dxvk/src/d3d9/d3d9_vr.h"
 #pragma comment(lib,"bcrypt.lib")
 #pragma comment(lib,"d3d11.lib")
@@ -465,6 +466,108 @@ Vec3 EyePosition(int eye) {
  float p[3]{};for(int row=0;row<3;++row)p[row]=h[row][3]+h[row][0]*e.m[0][3]+h[row][1]*e.m[1][3]+h[row][2]*e.m[2][3];
  return WorldPosition({-p[2],-p[0],p[1]});
 }
+// Corehub's own crosshair (CorehubCrosshair) drawn into each eye at the point
+// the portal gun aims at: the engine fires from the player's eye origin along
+// the command angles, which follow the right controller (CreateMove).
+namespace Crosshair {
+bool enabled=true;float userScale=1;
+bool resolved=false,usable=false,have=false,brackets=true;
+void* bracketArt=nullptr;void* dots=nullptr;void* trace=nullptr;void* quickInfo=nullptr;bool searched=false;
+CorehubCrosshair::Gun gun;PortalCrosshair::Rgba color1{},color2{};Vector aim{};
+// Build 3916 client.dll, all verified by disassembly (see corehubcrosshair.h).
+constexpr unsigned PortalgunVtable=0x3ee4d4;      // C_WeaponPortalgun RTTI complete-object vtable
+constexpr unsigned PortalColor=0x1ea210;          // UTIL_Portal_Color(Color* out, int portal, bool team2), cdecl
+constexpr unsigned GameRules=0x4e1e50;            // g_pGameRules, dereferenced by UTIL_Portal_Color
+constexpr unsigned GetHud=0xd5ff0,FindElement=0xd67a0;
+constexpr unsigned QuickInfoCvar=0x5419dc;        // hud_quickinfo ConVar::m_pParent; m_nValue at +0x30
+constexpr int ActiveWeapon=216,TeamNumber=77,QuickInfoShouldDraw=11; // vtable slots used by CHUDQuickInfo
+constexpr int FindMaterial=73,IncrementReference=12,AlphaModulate=27,ColorModulate=28,DrawRectangle=102,TraceRay=5;
+struct alignas(16) Ray { float start[4],delta[4],offset[4],extents[4];const void* axis;bool isRay,isSwept; };
+static_assert(offsetof(Ray,axis)==0x40 && offsetof(Ray,isRay)==0x44 && offsetof(Ray,isSwept)==0x45);
+struct SkipEntity {
+ // ITraceFilter: ShouldHitEntity(IHandleEntity*, int), GetTraceType().
+ virtual bool ShouldHitEntity(void* entity,int){return entity!=skip;}
+ virtual int GetTraceType() const{return 0;}
+ void* skip=nullptr;
+};
+void Configure(const std::string& path) {
+ std::ifstream file(path);std::string line;
+ auto trim=[](std::string v){const auto a=v.find_first_not_of(" \t"),b=v.find_last_not_of(" \t\r");return a==std::string::npos?std::string():v.substr(a,b-a+1);};
+ while(std::getline(file,line)) {
+  line=line.substr(0,line.find('#'));const auto eq=line.find('=');if(eq==std::string::npos)continue;
+  const auto key=trim(line.substr(0,eq)),value=trim(line.substr(eq+1));
+  if(key=="PortalCrosshair")enabled=value!="false" && value!="0";
+  else if(key=="PortalCrosshairScale"){char* end=nullptr;const float v=std::strtof(value.c_str(),&end);if(end!=value.c_str() && std::isfinite(v))userScale=std::clamp(v,0.25f,4.0f);}
+ }
+ PortalVrLog("Corehub: crosshair enabled=%d scale=%.2f",enabled,userScale);
+}
+bool Resolve() {
+ if(resolved)return usable;resolved=true;
+ bracketArt=Call<void*>(s.materials,FindMaterial,"sprites/hud/portal_crosshairs","Other textures",false,static_cast<const char*>(nullptr));
+ dots=Call<void*>(s.materials,FindMaterial,"vgui/white_additive","Other textures",false,static_cast<const char*>(nullptr));
+ for(void* m:{bracketArt,dots})if(m)Call<void>(m,IncrementReference);
+ trace=Interface("engine.dll","EngineTraceClient003");
+ usable=bracketArt && dots && trace;
+ PortalVrLog("Corehub: crosshair brackets=%p dots=%p trace=%p usable=%d",bracketArt,dots,trace,usable);return usable;
+}
+int CvarInt(unsigned rva){auto* var=*static_cast<unsigned char**>(Address("client.dll",rva));return var?*reinterpret_cast<int*>(var+0x30):0;}
+// Once per stereo frame, before the eyes are drawn.
+void Update() {
+ have=false;
+ if(!enabled || !s.calibrated || !Resolve())return;
+ auto* player=static_cast<unsigned char*>(LocalPlayer());if(!player)return;
+ // The quickinfo element's own visibility: HUD hidden bits, crosshair cvar, icons, engine state.
+ if(!quickInfo && !searched) {
+  // CHud::FindElement warns on a miss; look the element up once.
+  void* hud=reinterpret_cast<void*(__cdecl*)(int)>(Address("client.dll",GetHud))(-1);
+  if(hud){searched=true;quickInfo=reinterpret_cast<void*(__thiscall*)(void*,const char*)>(Address("client.dll",FindElement))(hud,"CHUDQuickInfo");}
+  PortalVrLog("Corehub: crosshair quickinfo element=%p",quickInfo);
+ }
+ if(!quickInfo)return;
+ if(!Call<bool>(quickInfo,QuickInfoShouldDraw))return;
+ auto* weapon=Call<unsigned char*>(player,ActiveWeapon);
+ if(!weapon || !SigScanner::IsReadable(reinterpret_cast<uintptr_t>(weapon),CorehubCrosshair::Field::End) ||
+    *reinterpret_cast<void**>(weapon)!=Address("client.dll",PortalgunVtable))return;
+ gun=CorehubCrosshair::ReadGun(weapon);brackets=CvarInt(QuickInfoCvar)!=0;
+ if(!*static_cast<void**>(Address("client.dll",GameRules)))return;
+ const int team2=Call<int>(player,TeamNumber)==2;
+ auto color=reinterpret_cast<PortalCrosshair::Rgba*(__cdecl*)(PortalCrosshair::Rgba*,int,int)>(Address("client.dll",PortalColor));
+ color(&color1,1,team2);color(&color2,2,team2);
+ // trace_t: endpos at +0x0c (CBaseTrace); Ray_t as built by client 0x11d40.
+ Vector forward,right,up;const auto angles=HandAngles();QAngle::AngleVectors({angles.x,angles.y,angles.z},&forward,&right,&up);
+ constexpr float length=56756;
+ Ray ray{};const auto origin=s.nativeOrigin;
+ ray.start[0]=origin.x;ray.start[1]=origin.y;ray.start[2]=origin.z;
+ ray.delta[0]=forward.x*length;ray.delta[1]=forward.y*length;ray.delta[2]=forward.z*length;
+ ray.isRay=ray.isSwept=true;
+ SkipEntity filter;filter.skip=player;
+ alignas(16) unsigned char result[256]{};
+ Call<void>(trace,TraceRay,static_cast<const Ray*>(&ray),0x4600400Bu,static_cast<void*>(&filter),static_cast<void*>(result));
+ float end[3];memcpy(end,result+0x0c,sizeof(end));
+ if(!std::isfinite(end[0]) || !std::isfinite(end[1]) || !std::isfinite(end[2]))return;
+ aim={end[0],end[1],end[2]};have=true;
+}
+void Draw(void* context,const View& eye) {
+ if(!have || !context)return;
+ Vector forward,right,up;QAngle::AngleVectors({eye.angles.x,eye.angles.y,eye.angles.z},&forward,&right,&up);
+ float cx=0,cy=0;
+ if(!PortalCrosshair::Project(aim,AsVector(eye.origin),forward,right,up,eye.fov,eye.aspect,float(eye.width),float(eye.height),cx,cy))return;
+ const float scale=PortalCrosshair::EyeScale(float(eye.width),eye.fov,userScale);if(!(scale>0))return;
+ PortalCrosshair::Sprite sprites[9];
+ const int count=CorehubCrosshair::Layout(gun,color1,color2,brackets,cx,cy,scale,sprites);
+ for(int i=0;i<count;++i) {
+  const auto& sprite=sprites[i];if(!sprite.color.a)continue;
+  const bool dot=sprite.image==PortalCrosshair::Image::Dot;void* material=dot?dots:bracketArt;
+  Call<void>(material,ColorModulate,sprite.color.r/255.0f,sprite.color.g/255.0f,sprite.color.b/255.0f);
+  Call<void>(material,AlphaModulate,sprite.color.a/255.0f);
+  const auto src=PortalCrosshair::Source(sprite.image);
+  Call<void>(context,DrawRectangle,material,int(sprite.x),int(sprite.y),int(sprite.w+.5f),int(sprite.h+.5f),
+   float(src.x),float(src.y),float(src.x+src.w-1),float(src.y+src.h-1),
+   dot?1:PortalCrosshair::TextureWidth,dot?1:PortalCrosshair::TextureHeight,static_cast<void*>(nullptr),1,1);
+ }
+ for(void* m:{bracketArt,dots}){Call<void>(m,ColorModulate,1.0f,1.0f,1.0f);Call<void>(m,AlphaModulate,1.0f);}
+}
+}
 bool ResolveEye(int eye);
 void __fastcall RenderView(void* self,void*,View& main,View& hud,int flags,int draw) {
  static bool first=true;if(first){first=false;PortalVrLog("Corehub: RenderView self=%p view=%p hud=%p rect=%d,%d %dx%d fov=%.1f flags=%x draw=%x original=%p",self,&main,&hud,main.x,main.y,main.width,main.height,main.fov,flags,draw,originalRender);}
@@ -476,13 +579,17 @@ void __fastcall RenderView(void* self,void*,View& main,View& hud,int flags,int d
  void* context=Call<void*>(s.materials,Slot::RenderContext);
  if(!context){s.insideRender=false;originalRender(self,main,hud,flags,draw);return;}
  Call<void>(context,Slot::BeginRender);
+ Crosshair::Update();
  for(int eye=0;eye<2;++eye) {
   auto eyeViews=PrepareEyeViews(desktopView,desktopHud,s.width,s.height,s.fov,s.aspect,EyePosition(eye),HeadAngles());
+  const View eyeView=eyeViews.world;
   s.bodyEligible=true;s.bodyDrawn=false;s.bodyView=eyeViews.world;s.bodyCenter=WorldPosition(s.hmd.position);
   s.bindingEye=eye;s.activeTarget=s.textures[eye];Call<void>(context,Slot::PushTarget,s.activeTarget);
   originalRender(self,eyeViews.world,eyeViews.overlay,flags|3,draw&~2);
   s.bodyEligible=false;
   s.bindingEye=-1;
+  // The eye pass omits the HUD (draw&~2); the crosshair goes on top of the world.
+  Crosshair::Draw(context,eyeView);
   // Preserve this eye BEFORE any later engine pass can clear/reuse its target.
   s.resolved[eye]=ResolveEye(eye);
   Call<void>(context,Slot::PopTarget);s.activeTarget=nullptr;
@@ -559,6 +666,7 @@ bool Start() {
  for(int eye=0;eye<2;++eye)s.bounds[eye]={.5f+.5f*raw[eye][0]/tanX,.5f+.5f*raw[eye][2]/tanY,.5f+.5f*raw[eye][1]/tanX,.5f+.5f*raw[eye][3]/tanY};
  char path[MAX_PATH]{};GetModuleFileNameA(GetModuleHandleA("d3d9.dll"),path,MAX_PATH);
  std::string directory=path;directory.resize(directory.find_last_of("/\\")+1);
+ Crosshair::Configure(directory+"VR\\config.txt");
  const std::string manifest=directory+"VR\\SteamVRActionManifest\\action_manifest.json";
  const auto manifestError=s.input->SetActionManifestPath(manifest.c_str());
  if(manifestError!=vr::VRInputError_None){PortalVrLog("Corehub: action manifest failed (%d) at %s",manifestError,manifest.c_str());vr::VR_Shutdown();s.system=nullptr;return false;}

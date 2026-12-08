@@ -37,3 +37,7 @@ if ($PortalGunModel) {
 if ($LASTEXITCODE -ne 0) { throw 'Corehub regression build failed.' }
 & (Join-Path $output 'corehub.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Corehub regression checks failed.' }
+& cl.exe /nologo /std:c++17 /EHsc /RTC1 /Od "/I$repository\L4D2VR" (Join-Path $PSScriptRoot 'corehub-crosshair.cpp') "/Fe$output\corehub-crosshair.exe" "/Fo$output\corehub-crosshair.obj"
+if ($LASTEXITCODE -ne 0) { throw 'Corehub crosshair test build failed.' }
+& (Join-Path $output 'corehub-crosshair.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Corehub crosshair tests failed.' }
