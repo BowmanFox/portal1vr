@@ -29,13 +29,16 @@ using Microsoft::WRL::ComPtr;
 template<class R,class... A> R Call(void* p,int slot,A... a) {
  return reinterpret_cast<R(__thiscall*)(void*,A...)>((*static_cast<void***>(p))[slot])(p,a...);
 }
-struct Fingerprint { const char* module; unsigned timestamp,size; const char* sha; };
+// Two distributions of build 3916 exist: the Overwatch package and the Jul 28 2009 package. Their client,
+// server and engine differ only by small loader patches outside every address this runtime hooks or reads
+// (checked byte for byte), so either hash is accepted.
+struct Fingerprint { const char* module; unsigned timestamp,size; const char* sha; const char* alt; };
 constexpr Fingerprint builds[]={
- {"client.dll",0x4a6f77ae,0x64f000,"329b788ff0c5e744403086eea7e455c2c113344371f072a0829dbd4f731a3d4b"},
- {"engine.dll",0x4a6f766d,0x6a3000,"f2b2b02abdf9504ec77708e0205a02f33e7ef8e3e6fd2e81423adfa4533ad228"},
- {"server.dll",0x4a6f96c4,0x72c000,"1dc9c9ac0e12511b21beac4c183462df53b504920421e52e66e96e926659c948"},
- {"materialsystem.dll",0x4a6f7794,0x135000,"a7d83e3549a93f8918b4a92d41dc6124f018b2785a8a70f9c2ed12fcd66ae276"},
- {"shaderapidx9.dll",0x4a6a316e,0x1a6000,"7b86f32602fe813b0ee03debbc45c4b184ed01c92f2e2b5667f4ca9d76f67ffc"}
+ {"client.dll",0x4a6f77ae,0x64f000,"329b788ff0c5e744403086eea7e455c2c113344371f072a0829dbd4f731a3d4b","af731c2491e17479e6036799897f6f5b41df416b01d977857e5e9a3902beaa36"},
+ {"engine.dll",0x4a6f766d,0x6a3000,"f2b2b02abdf9504ec77708e0205a02f33e7ef8e3e6fd2e81423adfa4533ad228","7e39efdf3907e5b25e8d20c124d03efaf226ecd6c408829b1c0a823d96bc0d8c"},
+ {"server.dll",0x4a6f96c4,0x72c000,"1dc9c9ac0e12511b21beac4c183462df53b504920421e52e66e96e926659c948","e1ffeecea5438c057f3e82612e8cd218b71c28b76c0091163bbb7b16c50d1be8"},
+ {"materialsystem.dll",0x4a6f7794,0x135000,"a7d83e3549a93f8918b4a92d41dc6124f018b2785a8a70f9c2ed12fcd66ae276",nullptr},
+ {"shaderapidx9.dll",0x4a6a316e,0x1a6000,"7b86f32602fe813b0ee03debbc45c4b184ed01c92f2e2b5667f4ca9d76f67ffc",nullptr}
 };
 std::string DiskHash(HMODULE module) {
  wchar_t path[32768]{}; if(!GetModuleFileNameW(module,path,32768))return {};
@@ -65,8 +68,10 @@ void* Address(const char* module,unsigned rva) { return reinterpret_cast<unsigne
 bool Verified() {
  for(const auto& b:builds) {
   HMODULE m=GetModuleHandleA(b.module);auto* h=Header(m);
+  const std::string hash=h?DiskHash(m):std::string();
   if(!h || h->Signature!=IMAGE_NT_SIGNATURE || h->FileHeader.Machine!=IMAGE_FILE_MACHINE_I386 ||
-     h->FileHeader.TimeDateStamp!=b.timestamp || h->OptionalHeader.SizeOfImage!=b.size || DiskHash(m)!=b.sha) {
+     h->FileHeader.TimeDateStamp!=b.timestamp || h->OptionalHeader.SizeOfImage!=b.size ||
+     (hash!=b.sha && (!b.alt || hash!=b.alt))) {
    PortalVrLog("Corehub: unsupported %s; all Corehub hooks disabled",b.module);return false;
   }
  }

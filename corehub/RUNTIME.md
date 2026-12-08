@@ -8,11 +8,17 @@ its existing runtime path.
 Build with the repository's `build.ps1`, close Corehub, then run:
 
 ```powershell
-.\corehub\Install-Runtime.ps1 -GameRoot "C:\path\to\Portal 2 2009 Corehub Overwatch Build"
+.\corehub\Install-Runtime.ps1 -GameRoot "C:\path\to\Portal_2_3916_Jul_28_2009\Portal_2\game"
 ```
 
+Use the game folder of the Jul 28 2009 package (`Portal_2\game`, which holds
+`hl2.exe`). The older Overwatch package is still accepted: the two packages'
+client, server and engine DLLs differ only by small loader patches outside
+every address the runtime hooks or reads, so the runtime and installer accept
+either hash. The Overwatch package's `hl2.wrap.exe` is no longer used.
+
 The installer backs up replaced runtime files and checks their installed SHA256
-hashes. Launch `hl2.wrap.exe` with `-corehubvr -tempcontent -insecure
+hashes. Launch `hl2.exe` with `-corehubvr -tempcontent -insecure
 +mat_queue_mode 0`. Use `-game bowman_singleplayer` for the original-colour Bowman
 profile, or `-game bowman_coop` for the co-op model profile. Install the separate
 Bowman asset package before using either profile.
