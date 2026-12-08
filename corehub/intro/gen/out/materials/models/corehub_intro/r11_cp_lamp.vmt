@@ -1,6 +1,6 @@
 "UnlitGeneric"
 {
-"$basetexture" "lights/white002"
-"$color" "[0.7 0.62 0.52]"
+"$basetexture" "corehub_intro/r11_cp_lamptex"
+"$color" "[1 1 1]"
 "$model" "1"
 }

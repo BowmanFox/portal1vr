@@ -96,7 +96,7 @@ def rails_along(v, P, name, up0=(0, 0, 1.0), rho=34.0, width=1.8, step=6.0, roll
     if roll is not None:
         r = np.radians(np.asarray(roll, dtype=float)[keep])[:, None]
         U, W = U * np.cos(r) + W * np.sin(r), W * np.cos(r) - U * np.sin(r)
-    org = P[0].copy()
+    org = P[min(len(P) - 1, len(P) // 4)].copy()
     save(rail_sweep(P - org, U, W, rho, width, material='r11_pc_rail'), name)
     E.add_prop(v, 'models/corehub_intro/%s.mdl' % name, org, (0, 0, 0), cls='prop_static')
 
@@ -236,7 +236,9 @@ def show_props(d):
 def junction(v, base):
     """the end of the ringed tube (46.9-48.8 s): it meets a vertical tube (axis z) with a pale inside and dark collars;
     the camera turns down into it and faces its pale wall at close range (the film's flat pale view 48.6-48.9 s).
-    base: the ringed tube's axis at y = 0"""
+    base: the ringed tube's axis at y = 0
+    (round 4 tried an ordinary-size cross tube, R 41.5 at y 1825, plus a pale sleeve on the camera's descent: edge
+    +0.03-0.06 on 47-48 s but tone -0.02 for both scenes, so this version stays)"""
     from lib.mesh import Mesh
     m = Mesh(); c = base + (0.0, JUNCTION_Y, 0.0)
     n = 12

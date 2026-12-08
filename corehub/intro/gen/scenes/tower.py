@@ -20,7 +20,13 @@ width 1664-1764, tilted to the film's shallow ~5 deg view); the glass tower's po
 from 1852 the keyed bands are tilted per moment into open rings (BAND_TILT, from below / above); left wall 54.
 Tried and dropped (scored lower): bands placed from the film's top arcs as open rings over the whole rise (BAND_FILM,
 higher edge, lower ssim), tilting from 1790, a 75-grey panel instead of the base column, the right walls 1.45x,
-a brighter glass interior, a lower left wall from 58.7 s."""
+a brighter glass interior, a lower left wall from 58.7 s.
+Round 4 (tw25): rings A / B placed per frame from the film as open rings seen from below (RING_FILM; all the film's
+rings show from below at ~25 deg); the carried collar from circle fits of the film's light band (COL_FILM, 12-20 %
+farther, drifting left); the rail bar at the right 1760-1816 (BAR); the right pillar as a model following the film's
+edge (PILLAR_KEYS); lit surfaces end at PIT_Z (dark gap below, film 31); the ledge moved in front of the rust cells;
+rust walls behind the tower pushed clear of its rings (BACK_PUSH); a dark wall behind the cells' gaps; the right
+upper wall at full rust tint; the base column in rust; thicker pipes; muted rust texture (models/tower.py)."""
 import math, json, os
 import numpy as np
 from lib import vmfedit as E, tube
@@ -164,8 +170,13 @@ TINTS = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25, 1.4, 1.55, 1.75, 2.0]
 BASE_DIM = 1.0            # (0.8 for the walls behind the tower base scored the same or lower)
 RISE_LIFT = 1.1           # film 60.8-62.4 s: the walls around the tower 37-63, the cells gave 31-52
 GLASS_LIFT = 1.35          # film 59-63 s: between the poles 55-72, the rust cells alone gave 41-56
-RIGHT_LIFT = 1.0           # (film 1810-1870: the right third 50-58, the cells give 36-39; lifting them 1.45x scored lower)
+RIGHT_LIFT = 1.5           # (film 1810-1870: the right third 50-58, the cells give 36-39; lifting them 1.45x scored lower)
 RIGHT_Z0 = 1400.0
+LEDGE_X = 1960.0           # the light ledge behind the platform (in front of the rust cells)
+COLLAR_DARK = True         # (the first tube's collars with a mid grey inside: 56.35 s ssim 0.50 -> 0.46)
+PIPE_R = 12.0              # the horizontal pipes (film 1696: ~11 px thick at ~1230)
+PIT_Z = -550.0             # the pillar, block and plinth end here (film 1664: dark 31 below row 352)
+BACK_PUSH = (900.0, -450.0, 750.0, 2000.0)   # (z0, y0, y1, x): the walls behind the glass tower stand clear of its rings
 
 
 def tube_axis(a): return TUBE_PT + TUBE_DIR * (a - TUBE_PT @ TUBE_DIR)
@@ -188,6 +199,7 @@ def backdrop(c, rd):
     for y0, z0, x, g in B['cells']:
         if y0 + ys <= -378.0 + 1e-6 and x < 1650.0: continue      # in front of the concrete pillar (it shows in the film)
         t = (g / 85.0) ** 0.6
+        if BACK_PUSH and z0 >= BACK_PUSH[0] and BACK_PUSH[1] <= y0 + ys / 2 <= BACK_PUSH[2]: x = max(x, BACK_PUSH[3])
         if z0 >= 900.0: t *= RISE_LIFT
         else: t *= BASE_DIM
         if z0 >= 900.0 and -10.0 <= y0 + ys / 2 <= 355.0: t *= GLASS_LIFT     # seen through the tower's glass: lighter
@@ -219,7 +231,7 @@ TOWER = dict(x=1550.0, y=172.0, poles=[(1450.0, 355.0, 100.0), (1450.0, -10.0, 6
              keyed={1: [(1800, 1716), (1808, 1831), (1816, 1918), (1824, 1989), (1832, 2063), (1840, 2105), (1848, 2160), (1856, 2184), (1864, 2175), (1872, 2155), (1880, 2098), (1888, 1967)],
                     2: [(1824, 2313), (1832, 2387), (1840, 2426), (1848, 2462), (1856, 2489), (1864, 2470), (1872, 2432)],
                     0: [(1812, 1694), (1816, 1714), (1820, 1766)]},
-             col_r=150.0, col_z0=900.0, col_z1=3400.0, col_tint=0.52, disc_r0=0.0, disc_r1=310.0, disc_t=30.0, disc_z=330.0)
+             col_r=150.0, col_z0=900.0, col_z1=3400.0, col_tint=1.05, col_base='rust', disc_r0=0.0, disc_r1=310.0, disc_t=30.0, disc_z=330.0)
 BASE = dict(x=2060.0, y=230.0, r=150.0)            # the tower's base (1664-1730: column x ~1984, platform rim z ~300 at x ~2170)
 GLASS_BASE = False         # (a grey 75 panel between the base poles instead of the column scored lower)
 BASE_COLUMN = True         # (removing the grey column above the platform scored lower at 57.85-59.35 s)
@@ -341,6 +353,71 @@ def band_tilt_keys(rd, axis_pt, keyed, dz=0.0, step=2):
     return out
 
 
+# Round 4: the rings A / B placed per frame from the film. All the film's rings look like open octagons seen from
+# BELOW at ~25 deg wherever they are in the frame (1800-1880: the faceted outer wall of the near side is the thick top
+# of every ring, the far side the thin bottom; b/a 0.42-0.5), which no level ring at COLMAP's pitch can show (the
+# poles stay nearly parallel: the film's view is like a shifted lens). Each ring is put on the ray through its film
+# centre at the distance that gives its film width, tilted to show at RING_ELEV from below, and moved along that ray
+# until its top outline lies on the film's: the top of the thick dark run at the centre column (x 270-330, blended
+# frames, out/tw1/tools/runs.py), widths and centres from frames 1800 / 1808 / 1840 / 1876.
+RING_FILM = True
+RING_ELEV = 25.0
+RING_DIMS = (230.0, 40.0)          # inner radius, height (outer radius 330): film 1808 opening 210 of 341 px
+RING_TOP = {1: [(1786, -32), (1790, -8), (1792, 6), (1794, 21), (1796, 30), (1798, 43), (1800, 57), (1802, 71), (1804, 84), (1806, 98), (1808, 112),
+                (1810, 125), (1812, 139), (1814, 153), (1816, 166), (1818, 179), (1820, 192), (1822, 204), (1824, 216), (1826, 228), (1828, 239),
+                (1830, 250), (1832, 259), (1834, 269), (1836, 277), (1838, 285), (1840, 292), (1842, 297), (1844, 302), (1846, 305), (1848, 308),
+                (1850, 309), (1852, 309), (1854, 308), (1856, 305), (1858, 302), (1860, 296), (1862, 287), (1864, 277), (1866, 264), (1868, 250),
+                (1870, 234), (1872, 216), (1874, 197), (1876, 176), (1878, 154), (1880, 130), (1882, 104), (1884, 78), (1886, 51), (1888, 24)],
+            # B (the upper ring): its near top stays above the frame; the run is its far bottom arc -> run ends, matched
+            # to the bottom of the outline (RING_BOT)
+            2: [(1816, -30), (1820, 4), (1822, 18), (1824, 32), (1826, 45), (1828, 57), (1830, 70), (1832, 81), (1834, 92), (1836, 102),
+                (1838, 111), (1840, 119), (1842, 126), (1844, 132), (1846, 137), (1848, 141), (1850, 144), (1852, 145), (1854, 145),
+                (1856, 143), (1858, 140), (1860, 133), (1862, 125), (1864, 115), (1866, 103), (1868, 88), (1870, 72), (1872, 55),
+                (1874, 36), (1876, 16), (1880, -25)]}
+RING_BOT = {2}
+RING_W = {1: [(1800, 325.0), (1808, 341.0), (1840, 350.0), (1876, 390.0)], 2: [(1820, 295.0), (1876, 305.0)]}
+RING_CX = {1: [(1800, 292.0), (1840, 290.0), (1876, 305.0)], 2: [(1820, 295.0), (1876, 295.0)]}
+
+
+def _src_rot(p, y, r=0.0):
+    """Source QAngle -> rotation matrix (model -> world)"""
+    p, y, r = (math.radians(v) for v in (p, y, r))
+    Ry = np.array([[math.cos(p), 0, math.sin(p)], [0, 1, 0], [-math.sin(p), 0, math.cos(p)]])
+    Rz = np.array([[math.cos(y), -math.sin(y), 0], [math.sin(y), math.cos(y), 0], [0, 0, 1]])
+    Rx = np.array([[1, 0, 0], [0, math.cos(r), -math.sin(r)], [0, math.sin(r), math.cos(r)]])
+    return Rz @ Ry @ Rx
+
+
+def ring_film_keys(rd, k, Ro=330.0, T=None, step=1):
+    T = T if T is not None else RING_DIMS[1]
+    tr = RING_TOP[k]; ns = [n for n, _ in tr]; ys = [y for _, y in tr]
+    wn = [n for n, _ in RING_W[k]]; wv = [w for _, w in RING_W[k]]
+    cn = [n for n, _ in RING_CX[k]]; cv = [x for _, x in RING_CX[k]]
+    a8 = [2 * math.pi * (i + 0.5) / 8 for i in range(8)]
+    out = []; prev = None
+    for n in np.arange(ns[0], ns[-1] + 0.01, step):
+        fn = n + 0.25                                   # blended frames: between the E and L moments
+        top = float(np.interp(n, ns, ys)); W = float(np.interp(n, wn, wv)); cx = float(np.interp(n, cn, cv))
+        cp, f, u = cam_at(rd, fn); rr = np.cross(f, u)
+        dist = 461.88 * 2 * Ro / W
+        yc = top + W * (-0.25 if k in RING_BOT else 0.25)
+        for it in range(6):
+            _, d = img_ray(rd, fn, cx, yc)
+            pos = cp + d * dist
+            phi = math.degrees(math.asin(d[2]))
+            ang = (RING_ELEV - phi, math.degrees(math.atan2(d[1], d[0])), 0.0)
+            R = _src_rot(*ang)
+            P = np.array([[Ro * math.cos(a), Ro * math.sin(a), T / 2] for a in a8]) @ R.T + pos
+            if k in RING_BOT: P = np.vstack([P, P - R[:, 2] * T])          # (both rims: the lowest outline point)
+            q = P - cp; rows = 199.5 - 461.88 * (q @ u) / (q @ f)
+            yc += top - (rows.max() if k in RING_BOT else rows.min())
+        ang = np.array(ang)
+        if prev is not None: ang = prev + (ang - prev + 180.0) % 360.0 - 180.0
+        prev = ang
+        out.append((ft(fn), pos, tuple(ang)))
+    return out
+
+
 def tower(c, rd, tracks):
     """the glass tower: rust column, two black poles at its sides (as seen from the camera), dark octagonal ring
     bands, the base disc"""
@@ -348,6 +425,8 @@ def tower(c, rd, tracks):
     if BAND_TILT or BAND_FILM:       # (the octagon's 22.5 deg yaw baked into the tilted bands)
         T['band_rot'] = {k: 0.0 for k in T['keyed'] if k != 0 or BAND_FILM or TILT_FROM < 1820}
     if BAND_FILM: T['band_dims'] = {k: BAND_FILM_DIMS for k in BAND_RUNS}
+    if RING_FILM:
+        T['band_dims'] = {k: RING_DIMS for k in RING_TOP}; T['band_rot'] = {k: 0.5 for k in RING_TOP}
     TM.save_tower(T)
     ax = np.array([T['x'], T['y'], 0.0])
     if T.get('column', True): sprop(c.v, PFX + '_column', o + ax)
@@ -355,6 +434,11 @@ def tower(c, rd, tracks):
         name = '%s_band%d' % (PFX, k)
         if k in T.get('keyed', {}):
             if (BAND_FILM or (BAND_TILT and TILT_FROM < 1820)) and k == 0: continue   # (1812-1820: the bottom arc of band 1's open ring)
+            if RING_FILM and k in RING_TOP:
+                ks = ring_film_keys(rd, k)
+                E.add_prop(c.v, 'models/corehub_intro/%s_band%d.mdl' % (PFX, k), ks[0][1], ks[0][2], name=name)
+                tracks.append(dict(name=name, keys=ks, t_on=ks[0][0] - 0.01, t_off=ks[-1][0] + 0.01)); continue
+            if RING_FILM and k == 0: continue
             if BAND_FILM and k in BAND_RUNS:
                 ks = band_film_keys(rd, BAND_RUNS[k])
                 E.add_prop(c.v, 'models/corehub_intro/%s_band%d.mdl' % (PFX, k), ks[0][1], ks[0][2], name=name)
@@ -396,11 +480,13 @@ def tower(c, rd, tracks):
     if GLASS_BASE:      # the glass tower's interior between the base poles (film 1696-1735: 75 grey with streaks)
         c.box((2055.0, 2.0, 330.0), (2075.0, 388.0, 905.0), M['glassbase'], su=1.0, sv=2.0)
     # the light grey ledge behind the platform (1664: rows 105-145, x 155-415 px on the plane x 2150; film 94)
-    c.box((2150.0, -321.0, 230.0), (2190.0, 904.0, 414.0), M['ledge'])
+    # (the rust cells stand at x 1990-2100 there and hid it: moved forward to LEDGE_X, scaled about the camera of 1664)
+    k = LEDGE_X / 2150.0
+    c.box((LEDGE_X, -321.0 * k, 230.0 * k), (LEDGE_X + 40.0, 904.0 * k, 414.0 * k), M['ledge'])
     # horizontal pipes across the view (1664: rows 222 / 245 px), with the flanges' darker rings left out
     for z in (-89.0, -163.0):
         sprop(c.v, PFX + '_pipe', o + (1500.0, 0.0, z), (0, 90, 0))
-    TM.save_pipe(2600.0, 7.0)
+    TM.save_pipe(2600.0, PIPE_R)
 
 
 # inside the glass tower: positions of the film's objects on the plane x 1700 (film pixels of the frame named, ray
@@ -460,20 +546,65 @@ def interior(c, rd, tracks):
         ctr = (a + b) / 2; sprop(c.v, PFX + ('_diag' if kk != 1.0 else '_diag1'), o + ctr - dv * 900.0 * kk, tube.frame_angles(dv, L))
 
 
+# the right concrete pillar's left edge in the film (median over rows 120-380 of the first light column, blended
+# frames): 455 px at 1664 moving right to 558 at 1780; COLMAP's camera puts it 25-45 px further left from 1720 on
+# (the rise): the pillar is a model shifted sideways per frame so its edge lies on the film's (offset held after 1792)
+PILLAR_KEYS = True
+PILLAR_EDGE = [(1664, 455.0), (1680, 467.0), (1696, 482.0), (1700, 484.0), (1716, 496.0), (1732, 507.0), (1748, 521.0),
+               (1760, 534.5), (1772, 549.0), (1780, 558.0), (1792, 589.0)]
+
+
+def pillar_keys(rd, x0=1650.0, y0=-378.0, row=270.0):
+    o = np.asarray(ORIGIN); out = []
+    ns = [n for n, _ in PILLAR_EDGE]; xs = [x for _, x in PILLAR_EDGE]
+    def proj(cp, f, u, P):
+        q = P - cp; r = np.cross(f, u); dz = q @ f
+        return 319.5 + 461.88 * (q @ r) / dz, 199.5 - 461.88 * (q @ u) / dz
+    dy = 0.0
+    for n in range(1664, 1793, 4):
+        cp, f, u = cam_at(rd, n + 0.25)
+        z = 0.0
+        for it in range(8):
+            _, ry = proj(cp, f, u, o + (x0, y0 + dy, z)); _, ry2 = proj(cp, f, u, o + (x0, y0 + dy, z + 1.0))
+            z += (row - ry) / (ry2 - ry)
+        P = o + (x0, y0, z)
+        px, _ = proj(cp, f, u, P); px2, _ = proj(cp, f, u, P + (0, 1.0, 0))
+        dy = (float(np.interp(n, ns, xs)) - px) / (px2 - px)
+        out.append((ft(n + 0.25), o + (x0, y0 + dy, 0.0), None))
+    return out
+
+
 def room(c, rd, lw_tracks):
     """the big surfaces seen from the tube (1664: film edges -> rays from the camera, depths from the cloud)"""
     M = TM.brush_materials()
     # right concrete pillar: front face x 1650 (cloud), left edge at 453 px in 1664 -> y -378
-    c.box((1650.0, -1150.0, -700.0), (1950.0, -378.0, 1400.0), M['concrete'], su=1.0, sv=4.0)
-    c.box((1650.0, -1150.0, 1400.0), (1950.0, -378.0, 3400.0), M['wall_dim'], su=1.0)      # darker above (film 60-63 s: right side 45-55)
+    if PILLAR_KEYS:       # a model moved sideways per frame so its edge follows the film's (see pillar_keys)
+        from lib.gen import Mesh as _M, mat as _mat
+        _mat(PFX + '_concm', (1.0, 1.0, 1.0), base='corehub_intro/%s_concrete' % PFX)
+        _mat(PFX + '_wallm', (1.0, 1.0, 1.0), base='corehub_intro/%s_rust' % PFX)
+        m = _M(); m.box((0.0, -772.0, PIT_Z), (300.0, 0.0, 1400.0), PFX + '_concm'); m.uv_box(scale=256.0)
+        for t in m.tris: t.uv = [(a, b / 4.0) for a, b in t.uv]
+        m2 = _M(); m2.box((0.0, -772.0, 1400.0), (300.0, 0.0, 3400.0), PFX + '_wallm'); m2.uv_box(scale=512.0); m.add(m2)
+        save(m, PFX + '_pillar')
+        ks = pillar_keys(rd)
+        E.add_prop(c.v, 'models/corehub_intro/%s_pillar.mdl' % PFX, ks[0][1], (0, 0, 0), name=PFX + '_pillar')
+        lw_tracks.append(dict(name=PFX + '_pillar', keys=ks, t_on=54.0, t_off=70.0))
+    else:
+        c.box((1650.0, -1150.0, PIT_Z), (1950.0, -378.0, 1400.0), M['concrete'], su=1.0, sv=4.0)
+        c.box((1650.0, -1150.0, 1400.0), (1950.0, -378.0, 3400.0), M['wall'], su=1.0)      # rust above (film 60-63 s: right side 45-70; the 0.62 tint gave 31-37)
     # left flat grey wall facing the camera: x 1500, right edge at 132 px in 1664 -> y 710
     c.box((1500.0, 710.0, -260.0), (1560.0, 1400.0, 3400.0), M['grey'])
     # floor block (light concrete) bottom left: top z -283, right edge 192 px -> y 505
-    c.box((1500.0, 505.0, -700.0), (1700.0, 1400.0, -283.0), M['block'], su=1.0)
+    c.box((1500.0, 505.0, PIT_Z), (1700.0, 1400.0, -283.0), M['block'], su=1.0)
     # plinth below the tower base (grey 64): top z -254, y -343..495
-    c.box((1500.0, -343.0, -700.0), (2150.0, 495.0, -254.0), M['slab'])
+    c.box((1500.0, -343.0, PIT_Z), (2150.0, 495.0, -254.0), M['slab'])
+    # a dark rust wall behind the cells: the gaps of the cloud's height field showed the black shell (film 63.3-64 s:
+    # the left side dark 16-29)
+    c.box((2300.0, -1150.0, -700.0), (2340.0, 1400.0, 3400.0), M['wall_dark'], su=1.0)
     # floor
     c.box((-400.0, -1200.0, -760.0), (2400.0, 1400.0, -700.0), M['floor'])
+    if PIT_Z > -700.0:     # the dark gap below the lit surfaces (film 1664-1696: 31 from row ~352, z ~ -550)
+        c.box((1480.0, -1200.0, -700.0), (2400.0, 1400.0, PIT_Z - 4.0), M['floor'])
     # the left wall beside the tower, seen during the rise (1790: light grey 87 above, dark panels 30 below eye level)
     # (a model, hidden while the camera sinks: the film's left side is dark then, 16-29)
     from lib.gen import Mesh
@@ -503,6 +634,13 @@ CT_PASS = 1763.2
 CT_HIDE = 1757.5           # the collars are hidden from here (their wide light band at 1757 scored lower than nothing)
 CT_DK = 1.0                # (distance factor on the fitted collar distances: 1.0 scored best of 0.85 / 1.0 / 1.2)
 CT_END = 1795.0
+# the carried collar from the film itself (out/tw1/tools/cfit2.py: circle fits of the light band's outer edge,
+# 1700-1752, cubic fits against n - 1740: f/r rms 0.011, centre rms 1.4 / 2.4 px): ~12-20 % farther than CT_FR and
+# drifting left (cx 291 -> 219)
+COL_FILM = True
+COL_FR = (4.81761e-06, 0.000365031, -0.0969597, 2.20645)
+COL_CX = (-0.000931228, -0.0702451, -2.11782, 261.052)
+COL_CY = (-0.00122494, -0.0237853, 4.22366, 399.548)
 
 
 def cam_tube(v, rd, tracks):
@@ -524,10 +662,20 @@ def cam_tube(v, rd, tracks):
         prev_r = ang
         keys_r.append((t, np.asarray(p), tuple(ang)))
         dist = CT_DK * 61.06 * max(float(np.polyval(CT_FR, fn - 1700.0)), 0.0) if fn < CT_PASS else 0.0
-        ca = np.array(tube.axis_angles(dvec))
+        cpos = np.asarray(p) + dvec * dist
+        if COL_FILM:      # the collar's light band as the film shows it (centre and outer radius per frame)
+            x = min(fn, 1757.5) - 1740.0
+            fr = max(float(np.polyval(COL_FR, x)), 0.05)
+            cx = float(np.polyval(COL_CX, x)); cy = float(np.polyval(COL_CY, x))
+            dd = f * F + r * (cx - 319.5) - u * (cy - 199.5); dd /= np.linalg.norm(dd)
+            # (the model's visible light band is its back face, 20 deep: pulled forward by that once the collar is near,
+            # 1743-1747; farther out the 20 farther band scored higher at 56.85-58.1 s)
+            sh = 20.0 * min(max((fn - 1743.0) / 4.0, 0.0), 1.0)
+            cpos = np.asarray(p) + dd * (61.06 * fr / (dd @ f) - sh)
+        ca = np.array(tube.axis_angles(dd if COL_FILM else dvec))     # (the film's collar is a circle: it faces the camera)
         if prev_c is not None: ca = prev_c + (ca - prev_c + 180.0) % 360.0 - 180.0
         prev_c = ca
-        keys_c.append((t, np.asarray(p) + dvec * dist, tuple(ca)))
+        keys_c.append((t, cpos, tuple(ca)))
     E.add_prop(v, 'models/corehub_intro/%s_camtube.mdl' % PFX, keys_r[0][1], keys_r[0][2], name=PFX + '_camtube')
     # carried until the collar passes (1763), then left where it is: the camera rises out of it (1764-1795: the
     # film's rails only below the camera, on the right and bottom left)
@@ -538,6 +686,39 @@ def cam_tube(v, rd, tracks):
         nm = '%s_camcollar%d' % (PFX, j)
         E.add_prop(v, 'models/corehub_intro/%s_collar.mdl' % PFX, ks[0][1], ks[0][2], name=nm)
         tracks.append(dict(name=nm, keys=[k for k in ks if k[0] <= t_pass + 0.02], t_on=ft(TUBE_LEAVE), t_off=t_pass))
+
+
+# the rail below-right of the rising camera (film 1760-1808: a dark bar sweeping right, ~61 deg, widening upward;
+# out/tw1/tools/bar.py: centre x and width against the row, rms 0.2-0.5 px), placed per frame as a 20-wide bar at
+# the depths that give those widths (the carried tube's own rails leave the view there)
+BAR = [(1760, 478.7, -0.547, 56.5, -0.179), (1764, 488.1, -0.531, 61.5, -0.169), (1768, 498.8, -0.519, 66.3, -0.172),
+       (1772, 510.8, -0.504, 71.7, -0.169), (1776, 523.5, -0.491, 77.2, -0.173), (1780, 537.1, -0.480, 83.2, -0.169),
+       (1784, 551.2, -0.468, 89.4, -0.170), (1788, 565.4, -0.453, 96.1, -0.165), (1792, 580.6, -0.446, 101.9, -0.159),
+       (1796, 596.4, -0.441, 107.2, -0.149), (1800, 610.6, -0.422, 116.4, -0.172), (1804, 625.9, -0.411, 121.0, -0.158),
+       (1808, 643.2, -0.415, 129.5, -0.170), (1812, 660.0, -0.41, 135.0, -0.17), (1816, 677.0, -0.41, 141.0, -0.17)]
+BAR_ON = 1764.0
+BAR_W = 20.0
+
+
+def bar_keys(rd):
+    from lib.gen import Mesh
+    m = Mesh(); m.box((-800.0, -BAR_W / 2, -BAR_W / 2), (800.0, BAR_W / 2, BAR_W / 2), PFX + '_rail'); save(m, PFX + '_bar')
+    out = []; prev = None
+    for n, x2, dx, w2, dw in BAR:
+        if n < BAR_ON: continue
+        fn = n + 0.25; cp, f, u = cam_at(rd, fn)
+        Q = []
+        for r in (100.0, 300.0):
+            _, d = img_ray(rd, fn, x2 + dx * (r - 200), r)
+            depth = 461.88 * BAR_W / (w2 + dw * (r - 200))
+            Q.append(cp + d * depth / (d @ f))
+        ax = Q[1] - Q[0]; ax /= np.linalg.norm(ax)
+        left = np.cross(u, ax); left /= np.linalg.norm(left)
+        ang = np.array(tube.frame_angles(ax, left))
+        if prev is not None: ang = prev + (ang - prev + 180.0) % 360.0 - 180.0
+        prev = ang
+        out.append((ft(fn), (Q[0] + Q[1]) / 2, tuple(ang)))
+    return out
 
 
 def apply(v, d):
@@ -557,9 +738,12 @@ def apply(v, d):
     tracks.append(dict(name=PFX + '_rails', keys=[(54.0, org, None)], t_on=54.0, t_off=t_leave))
     for k, a in enumerate(COLLARS_AX):
         nm = '%s_collar%d' % (PFX, k)
-        E.add_prop(v, 'models/corehub_intro/%s_collar.mdl' % PFX, o + tube_axis(a), tube.axis_angles(TUBE_DIR), name=nm)
+        E.add_prop(v, 'models/corehub_intro/%s_collar%s.mdl' % (PFX, '' if COLLAR_DARK else '_m'), o + tube_axis(a), tube.axis_angles(TUBE_DIR), name=nm)
         tracks.append(dict(name=nm, keys=[(54.0, o + tube_axis(a), tube.axis_angles(TUBE_DIR))], t_on=54.0, t_off=t_leave))
     cam_tube(v, rd, tracks)
+    ks = bar_keys(rd)
+    E.add_prop(v, 'models/corehub_intro/%s_bar.mdl' % PFX, ks[0][1], ks[0][2], name=PFX + '_bar')
+    tracks.append(dict(name=PFX + '_bar', keys=ks, t_on=ks[0][0] - 0.01, t_off=ks[-1][0]))
     backdrop(c, rd)
     room(c, rd, tracks)
     tower(c, rd, tracks)

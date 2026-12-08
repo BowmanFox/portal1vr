@@ -39,13 +39,20 @@ RIM_DX = float(os.environ.get('IC_RIMDX', 75.0))     # the opening's rim behind 
                                                      # agree only with it 75 beyond x 1474 (light band R 109-126, dark 88-109)
 PD_SHIFT = float(os.environ.get('IC_PDSHIFT', 60.0))  # exit iris + its wall moved along +x: the film's camera passes it at 3517-3518,
                                                      # the track at 117.32 (and the iris looked 1.4 x too big at 117.15)
-RUST_K = float(os.environ.get('IC_RUSTK', 1.0))    # rust walls: map units per texel of the rust texture
+RUST_K = float(os.environ.get('IC_RUSTK', 1.7))    # rust walls: map units per texel of the rust texture
 FAN_A = float(os.environ.get('IC_FANA', 0.0))
 RED_R = float(os.environ.get('IC_REDR', 0.09))       # red laser cones: end radius / S1 (was 0.09: too narrow)
 FAN_R = float(os.environ.get('IC_FANR', 0.55))      # pale scan fans: end radius / S1, length / S1, outward lean, alpha
 FAN_L = float(os.environ.get('IC_FANL', 1.9))
 FAN_OUT = float(os.environ.get('IC_FANO', 0.9))
 FAN_T = (111.85, 113.75)
+XP_SHIFT = float(os.environ.get('IC_XPS', 88.0)); P1_D = float(os.environ.get('IC_P1D', 56.0))
+IRIS1_OFF = float(os.environ.get('IC_IRIS1OFF', 111.33))
+MOUNT = int(os.environ.get('IC_MOUNT', 0))
+HAZE_T = (float(os.environ.get('IC_HAZE0', 111.85)), float(os.environ.get('IC_HAZE1', 113.75)))
+TC_OPEN = int(os.environ.get('IC_TCOPEN', 1))
+TC_X0 = float(os.environ.get('IC_TCX0', 2770.0)); TC_S = float(os.environ.get('IC_TCS', 290.0))
+XE_REL = float(os.environ.get('IC_XE', 4280.0))
 TOP_POS = np.array([-40.0, 0.0, 320.0])            # own turret held above the white disc (relative to the disc centre;
 TOP_ANG = (0.0, 180.0, 0.0)                        # film 3330: white body z 198-366, 70 wide at x 2460)
 # base darkening fades 111.35-114.12 (black screen fade, alpha 0-255). The old alphas were tuned on the linear-light
@@ -197,7 +204,9 @@ def apply(v, d):
 
     # ------------------------------------------------------------ seg 1: tube along +x through the rust wall
     XW = 1474.0                                   # rust wall with an opening (ride ic_a plane x = 1474; ride points start at r ~120)
-    XP = 1850.0                                   # iris petals (film: closed disc at 3324, open 3326-3330, out of view from 3338)
+    XP = 1850.0 + XP_SHIFT                        # iris petals (film: closed disc at 3324, open 3326-3330, out of view from 3338)
+    # (XP_SHIFT: the grey frame round the iris is 30-48 px at 110.65 and 85-118 px at 111.15: one plane at x 1938 with the
+    #  frame 62-87 units; the open petals show 88-118 units: travel 56)
     XDISC = 2500.0                                # white disc (radius 74) with the turret above it
     XF = 3300.0                                   # far rust wall (ride ic_a points beyond the opening, median 3278)
     rails_x(v, det, O[0] - 250, O[0] + XP, O[1], O[2])
@@ -228,7 +237,8 @@ def apply(v, d):
     save(low, '%s_lowcollar' % PFX)                                   # does not show it once the camera looks up (116.45+)
     E.add_prop(v, 'models/corehub_intro/%s_lowcollar.mdl' % PFX, (axy[0], axy[1], zmap(1.92)), (0, 0, 0), name='%s_lowcollar' % PFX)
     for zz in (-4.90, -2.45, -0.10):
-        parts.add(M.band_ring(0.50 * S1, 0.55 * S1, mat_band='r11_ic_darkgrey'), offset=(0, 0, zmap(zz) - z0))   # thin mount ring (the film shows no light band here)
+        if MOUNT: parts.add(M.band_ring(0.50 * S1, 0.55 * S1, mat_band='r11_ic_darkgrey'), offset=(0, 0, zmap(zz) - z0))   # thin mount ring
+        # (the film's radial diagram of 3362-3432 shows no ring track at the stations: MOUNT 0)
         for k in range(4):
             cs, sn = math.cos(math.radians(90 * k)), math.sin(math.radians(90 * k)); zl = zmap(zz) - z0 + 12
             parts.add(M.probe(0.39 * S1, 0.045 * S1), R=rot_z(90 * k + 180), offset=(cs * 0.76 * S1, sn * 0.76 * S1, zl))
@@ -242,13 +252,22 @@ def apply(v, d):
             fans.add(M.cone(FAN_L * S1, 2.0, FAN_R * S1, 'r11_ic_fan'), R=_frame_to(dfan), offset=tip)
     parts.add(M.band_ring(0.77 * S1, 0.86 * S1, edge=0.69 * S1), offset=(0, 0, zmap(4.66) - z0 + 2))
     parts.add(M.funnel(0.69 * S1, 0.31 * S1, 0.6 * S1), offset=(0, 0, zmap(4.66) - z0))
-    parts.add(M.bowl([(zmap(4.66) - z0, 0.86 * S1), (zmap(3.75) - z0, 2.4 * S1), (zmap(1.0) - z0, 3.6 * S1), (zmap(-1.5) - z0, 6.0 * S1)]))
+    parts.add(M.bowl_graded(zmap(4.66) - z0, 0.86 * S1, zmap(3.75) - z0, 2.4 * S1, S1))
+    parts.add(M.bowl([(zmap(3.75) - z0, 2.4 * S1), (zmap(1.0) - z0, 3.6 * S1), (zmap(-1.5) - z0, 6.0 * S1)]))
     parts.add(M.bowl([(zmap(-1.5) - z0, 6.0 * S1), (O[2] - 890 - z0, 6.0 * S1)]), mat='r11_ic_darkwall')
+    # the scanner haze (film 111.85-113.75: the shaft walls are grey-pink, (75 56 53) .. (102 76 72), not orange; from 113.9
+    # on the bowl is orange again): a translucent grey lining just inside the bowl, shown only in that interval
+    haze = Mesh()
+    hprof = [(zmap(4.66) - z0, 0.86 * S1), (zmap(3.75) - z0, 2.4 * S1), (zmap(1.0) - z0, 3.6 * S1), (zmap(-1.5) - z0, 6.0 * S1), (O[2] - 890 - z0, 6.0 * S1)]
+    M.lathe_z(haze, [(zz, rr * 0.97) for zz, rr in hprof], 'r11_ic_haze', n=24)
     PDm = K['PD'] + O
     xcut = PDm[0] - axy[0] + 2.0                     # nothing of the shaft beyond the wall of the exit iris
     parts.tris = [t for t in parts.tris if (t.p[0][0] + t.p[1][0] + t.p[2][0]) / 3.0 < xcut]
     save(parts, '%s_shaft' % PFX)
     save(beams, '%s_beams' % PFX)
+    haze.tris = [t for t in haze.tris if (t.p[0][0] + t.p[1][0] + t.p[2][0]) / 3.0 < xcut]
+    save(haze, '%s_haze' % PFX)
+    E.add_prop(v, 'models/corehub_intro/%s_haze.mdl' % PFX, (axy[0], axy[1], z0), (0, 0, 0), name='%s_haze' % PFX)
     if FAN_A > 0:          # (pale fans at alpha 0.2 from every probe scored lower in 111.9-113.65: ssim 0.40 / tone 0.59 against 0.44 / 0.68)
         save(fans, '%s_fans' % PFX)
         E.add_prop(v, 'models/corehub_intro/%s_fans.mdl' % PFX, (axy[0], axy[1], z0), (0, 0, 0), name='%s_fans' % PFX)
@@ -272,7 +291,7 @@ def apply(v, d):
         ya = axy[1] + sy * R_room
         E.add_box(v, (x_lo, min(ya, ya + sy * 32), zr0), (O[0] + XF, max(ya, ya + sy * 32), zr1), ORANGE, ent=det)
     # the side of the bowl the camera exits through (iris at PD), up to the bowl's rim
-    wall_with_hole(v, det, PD[0], -1, (PD[1], (zr0 + zr1) / 2), (R_room, (zr1 - zr0) / 2), 0.0, ORANGE_DK, hole_c=(PD[1], PD[2]), hole_r=70.0)   # film 3500: (97 52 39)
+    wall_with_hole(v, det, PD[0], -1, (PD[1], (zr0 + zr1) / 2), (R_room, (zr1 - zr0) / 2), 0.0, ORANGE_DK, hole_c=(PD[1], PD[2]), hole_r=70.0 * M.XI_K)   # film 3500: (97 52 39)
     # far wall continues down past the bowl rim (111.5-111.8 the camera looked under it into the black shell; the film shows
     # the rust wall continuing below the shaft's dark rim)
     # (with an opening of half size 400 round the final tube, which passes x XF at the height of the exit iris: its edges
@@ -286,9 +305,13 @@ def apply(v, d):
     # ------------------------------------------------------------ seg 4-5: the wall iris and the final tube
     t5 = [m[0] for m in cam['moments']]
     XE = float(np.interp(frame_time(3547.5), t5, P[:, 0]))                 # end wall: the film's black mouth (r 60) is 478 ahead at 3541
+    XE = O[0] + XE_REL if XE_REL > 0 else XE     # (black mouth radius 50 / 108 / 162 px at 3541 / 3545 / 3546: x 4280 for r 58)
     rails_x(v, det, PD[0] - 10, XE, PD[1], PD[2])
-    for k, x in enumerate((2762.0, 3027.0, 3347.0, 3592.0)):    # collars (Hough of the film, frames 3517-3546; none visible at 3541 but the mouth)
-        E.add_prop(v, COLLAR_MDL, (O[0] + x, PD[1], PD[2]), (0, 0, 0), cls='prop_static')
+    # collars: open rings fitted to the film's radial profiles of 3519-3546 (offline/out/ic1/tools/fit_end.py: first at
+    # 2770, every 290, opening 42; the old Hough set 2762 / 3027 / 3347 / 3592 with closed 73 collars fitted worse)
+    xs_c = [2762.0, 3027.0, 3347.0, 3592.0] if not TC_OPEN else [TC_X0 + k * TC_S for k in range(20) if O[0] + TC_X0 + k * TC_S < XE - 50]
+    for k, x in enumerate(xs_c):
+        E.add_prop(v, COLLAR_MDL.replace('tcollar', 'tcollar_o' if TC_OPEN else 'tcollar'), (O[0] + x, PD[1], PD[2]), (0, 0, 0), cls='prop_static')
     wall_with_hole(v, det, XE, -1, (PD[1], PD[2]), (2200, 1500), 0.0, RUST, hole_c=(PD[1], PD[2]), hole_r=60.0)
     E.add_prop(v, COLLAR_MDL.replace('tcollar', 'tcollar_m'), (XE - 1, PD[1], PD[2]), (0, 0, 0), cls='prop_static')   # black mouth r ~58 (film 3541-3546)
     E.add_box(v, (XE + 32, PD[1] - 160, PD[2] - 160), (XE + 400, PD[1] + 160, PD[2] + 160), BLACK, ent=det)
@@ -296,16 +319,20 @@ def apply(v, d):
     # ------------------------------------------------------------ animated props (own hook: IC_Update)
     tracks = []
 
-    def petals(tag, mdl, c, t0, t1, dmax):
+    def petals(tag, mdl, c, t0, t1, dmax, t_off=1e6):
         for i in range(4):
             Mr = angle_matrix(0, 0, i * 90); dirv = Mr @ np.array([0.0, math.cos(math.radians(45)), math.sin(math.radians(45))])
             nm = '%s_%s_petal%d' % (PFX, tag, i)
             E.add_prop(v, 'models/corehub_intro/%s.mdl' % mdl, c, (0, 0, i * 90), name=nm)
-            tracks.append(dict(name=nm, keys=[(t0, c, None), (t1, c + dirv * dmax, None)], smooth=True))
-    petals('w1', 'r11_ic_petal_s', np.array([O[0] + XP, O[1], O[2]]), 110.90, 111.06, 27.0)
-    E.add_prop(v, 'models/corehub_intro/r11_ic_frame_s.mdl', (O[0] + XP - 3, O[1], O[2]), (0, 0, 0), cls='prop_static')
-    petals('w2', 'r11_ic_petal', np.array([PD[0] - 4, PD[1], PD[2]]), 117.10, 117.38, 46.0)     # (film: 3511 starts, 3515 ~55 %, 3517 open)
-    E.add_prop(v, 'models/corehub_intro/ending_iris_frame.mdl', (PD[0] - 7, PD[1], PD[2]), (0, 0, 0), cls='prop_static')
+            tracks.append(dict(name=nm, keys=[(t0, c, None), (t1, c + dirv * dmax, None)], smooth=True, t_off=t_off))
+    # (the first iris and its frame vanish at 111.33: the film's camera is through it by 3338 (111.37), the track reaches
+    #  the measured plane x 1938 only at 111.45; the frame would sweep across the picture)
+    petals('w1', 'r11_ic_petal_s', np.array([O[0] + XP, O[1], O[2]]), 110.90, 111.06, P1_D, t_off=IRIS1_OFF)
+    fpos = np.array([O[0] + XP - 3, O[1], O[2]])
+    E.add_prop(v, 'models/corehub_intro/r11_ic_frame_s.mdl', fpos, (0, 0, 0), name='%s_frame1' % PFX)
+    tracks.append(dict(name='%s_frame1' % PFX, keys=[(110.0, fpos, None)], t_off=IRIS1_OFF))
+    petals('w2', 'r11_ic_petal_x', np.array([PD[0] - 4, PD[1], PD[2]]), 117.10, 117.38, 46.0 * M.XI_K)     # (film: 3511 starts, 3515 ~55 %, 3517 open)
+    E.add_prop(v, 'models/corehub_intro/r11_ic_frame_x.mdl', (PD[0] - 7, PD[1], PD[2]), (0, 0, 0), cls='prop_static')
 
     from lib.ride import qangle
     tm = np.array([m[0] for m in cam['moments']]); Fw = np.array([m[6:9] for m in cam['moments']]); Up = np.array([m[9:12] for m in cam['moments']])
@@ -383,6 +410,7 @@ def apply(v, d):
     E.add_prop(v, 'models/corehub_intro/r11_ic_glow.mdl', gk[0][1], (0, 0, 0), name='%s_glow' % PFX)
     tracks.append(dict(name='%s_glow' % PFX, keys=gk, t_on=114.70, t_off=115.15))
     tracks.append(dict(name='%s_beams' % PFX, keys=[(111.7, np.array([axy[0], axy[1], z0]), None)], t_on=111.70, t_off=113.35))
+    tracks.append(dict(name='%s_haze' % PFX, keys=[(111.7, np.array([axy[0], axy[1], z0]), None)], t_on=HAZE_T[0], t_off=HAZE_T[1]))
     if FAN_A > 0: tracks.append(dict(name='%s_fans' % PFX, keys=[(111.7, np.array([axy[0], axy[1], z0]), None)], t_on=FAN_T[0], t_off=FAN_T[1]))
     # the storage cube tumbling close to the camera, low right in the picture (film 3366-3392)
     ck = [(112.25, rel(112.25, 260, -0.281, 0.433), (10, 20, 30)), (112.40, rel(112.40, 200, -0.29, 0.346), (18, 30, 40)),

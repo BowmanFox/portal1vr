@@ -167,6 +167,9 @@ TOWER = dict(x=float(os.environ.get('TU_TX', 151.0)), y=-5.0, z=-50.0)     # a1:
 WALL_BAND = [float(x) for x in os.environ.get('TU_WBAND', 'off').split(',')] if os.environ.get('TU_WBAND', 'off') != 'off' else None      # (a stripe at 228,-110,-62 scored lower)
 BAND_DROP = float(os.environ.get('TU_BDROP', -12.5))
 TOWER_Z = [(1916, -37.0 + float(os.environ.get('TU_TZ', 8))), (1933, -50.0 + float(os.environ.get('TU_TZ', 8))), (1960, -62.0 + float(os.environ.get('TU_TZ', 8)))]
+TZK_DEF = '1916:-28,1922:-36.6,1926:-42,1933:-59,1941:-64,1960:-70'   # round 4: rows of the film's flange centre 1918-1941 (315,256,190,106)
+if os.environ.get('TU_TZK', TZK_DEF) != 'off':     # explicit keys 'frame:z,...'
+    TOWER_Z = [(float(a), float(b)) for a, b in (k.split(':') for k in os.environ.get('TU_TZK', TZK_DEF).split(','))]
 # a1: light grey band behind the tubes. Its left-edge rows in 1929-1955 (290-361 ... 10-91) fit a static stripe on the
 # wall: front face x 240, z -146.8 .. -111.4 (drift -0.01 per frame; at x 160 it would have to sink 1.6 per frame)
 BAND = dict(x=float(os.environ.get('TU_BANDX', 240.0)), z0=float(os.environ.get('TU_BAND0', -146.8)))
@@ -209,6 +212,7 @@ CAM_WEDGE = os.environ.get('TU_CWEDGE', '1') == '1'
 RING1_NEW = os.environ.get('TU_RING1', '0') == '1'       # (round 3: the inner-edge fit scored lower at 65.5-66.0)
 GLOW_BAND = os.environ.get('TU_GLOWB', '1') == '1'
 HAZE2_X = float(os.environ.get('TU_HAZE2X', 125.0))
+LIFT_ON = float(os.environ.get('TU_LIFTON', 66.45))
 LIFT_TOP = float(os.environ.get('TU_LIFTTOP', -160.0))    # top of the lift rails (round 3: below the slab, film 2008-2015: the bars end under it)
 
 
@@ -267,6 +271,8 @@ def shot_a(v, d, tracks):
         lp = np.array(P['ring'][-1][1])               # frames the picture (d ~ 88), by 66.1 it has passed the camera
         rx = [float(v) for v in os.environ.get('TU_RINGXS', '144,130,110').split(',')]
         ring_keys += [(tt, org['a1'] + np.array([xx, lp[1], lp[2]]), (0.0, 0.0, 0.0)) for tt, xx in zip((66.0, 66.1, 66.2), rx)]
+    rdt = float(os.environ.get('TU_RINGDT', 0.0)); rdx = float(os.environ.get('TU_RINGDX', 0.0))    # round 4: ring timing / x shift
+    ring_keys = [(t + rdt, p + np.array([rdx, 0.0, 0.0]), a) for t, p, a in ring_keys]
     tracks.append(dict(name='r11_tu_a_ringtube', keys=ring_keys, on=T0 - 0.01, off=2000 * FRAME_T))
     r.prop('r11_tu_ringtube', P['ring'][0][1], (0, 0, 0), name='r11_tu_a_ringtube')
     r.static('r11_tu_ring2', RING2)
@@ -276,16 +282,24 @@ def shot_a(v, d, tracks):
         tracks.append(dict(name='r11_tu_a_wedge', keys=wk, on=T0 - 0.01, off=1962 * FRAME_T))
         r.prop('r11_tu_wedge', np.array(J['moments'][0][3:6]) + np.array(WEDGE), (0, 0, 0), name='r11_tu_a_wedge')
     # the vertical tube the turret is lifted in (film 1996-2016: two thick dark rails left and right of the turret)
-    for sy in (-1, 1):
-        for sx in (-1,):
-            cx, cy = LIFT[0] + sx * LIFT[2], LIFT[1] + sy * LIFT[2]
-            r.box((cx - 3.5, cy - 3.5, -262.0), (cx + 3.5, cy + 3.5, LIFT_TOP), TM.BLACK)
+    if LIFT_ON > 0:     # round 4: a keyed model, shown from LIFT_ON s (film 65.25-66.0: no bar right of collar 1)
+        lp = np.array([LIFT[0] - LIFT[2], LIFT[1] - LIFT[2], -262.0])
+        r.prop('r11_tu_liftrails', lp, (0, 0, 0), name='r11_tu_a_lift')
+        tracks.append(dict(name='r11_tu_a_lift', keys=[(T0, r.m(lp), None)], on=LIFT_ON, off=2017 * FRAME_T))
+    else:
+        for sy in (-1, 1):
+            for sx in (-1,):
+                cx, cy = LIFT[0] + sx * LIFT[2], LIFT[1] + sy * LIFT[2]
+                r.box((cx - 3.5, cy - 3.5, -262.0), (cx + 3.5, cy + 3.5, LIFT_TOP), TM.BLACK)
     r.seal((-600, -800, -1700), (800, 800, 700))
     # ---------------- room a5: wall, slab, the rising turret
     r5 = Room(v, ORIGIN_A5, 'a5', tex=0.35)
     r5.slab('x', A5_WALL_X, (-900, -800), (900, 1200), -1, TM.WALL)
     r5.box((A5_SLAB['x'], -900, A5_SLAB['z0']), (A5_WALL_X, 900, A5_SLAB['z1']), TM.GREY)
     r5.slab('z', A5_SLAB['z1'], (A5_SLAB['x'], -900), (A5_WALL_X, 900), +1, TM.GREY_DARK, t=2.0)
+    h5 = float(os.environ.get('TU_A5DARK', 0.0))      # round 4: dark strip along the slab's top edge (film 69.0-69.25)
+    if h5 > 0:
+        r5.box((A5_SLAB['x'] - 1.0, -900, A5_SLAB['z1'] - h5), (A5_SLAB['x'], 900, A5_SLAB['z1']), TM.GREY_DARK)
     # the platform the turret is lifted out of (film 2018-2024: grey front, dark top edge at ~292 px in 2023)
     r5.box((150.0, -900, -80.0), (A5_SLAB['x'], 900, -45.0), TM.GREY_MID)
     r5.slab('z', -45.0, (150.0, -900), (A5_SLAB['x'], 900), +1, TM.GREY_DARK, t=2.0)
@@ -329,6 +343,10 @@ B_EYE = {2083: (90.6, -3.6, 11.3), 2086: (90.7, -4.2, 14.0), 2089: (90.8, -5.7, 
 # the iris moves down (cyan lights 2138-2148: -6.4 units per frame on the wall plane); it hangs in front of the small
 # tube (the film's petals hide the tube in 2143-2150), so it is placed at x 112 (the wall-plane track scaled to there)
 B_IRIS_KEYS = [(2120, -58.0, 233.0), (2138, -59.0, 118.5), (2141.95, -59.0, 96.0), (2142, -57.9, 90.5), (2145, -62.3, 74.8), (2148, -62.6, 61.7), (2160, -69.8, 3.9), (2217, -70.3, -209.4)]
+# round 4: the film's cyan lights (centroid) match the preview to 2151, then run ahead downward (2153: 46 px, 2155: ~50):
+# the 2160 / 2217 keys lowered by TU_IRISDZ
+_idz = float(os.environ.get('TU_IRISDZ', 25.0))
+B_IRIS_KEYS = [(n, y, z - (_idz if n >= 2160 else 0.0)) for n, y, z in B_IRIS_KEYS]
 T_CUT_B = 2142 * FRAME_T
 B_HEAD = [(2150, (96.0, -48.0, 150.0)), (2156, (98.0, -50.0, 128.0)), (2160, (100.0, -58.0, 114.0)), (2163, (101.0, -57.0, 104.0)),
           (2166, (102.0, -56.0, 90.0)), (2172, (104.0, -55.0, 62.0))]
@@ -353,6 +371,8 @@ def shot_b(v, d, tracks):
     # comes out of the wall toward the camera, ~30 deg below the horizontal (ring centres 2188: x 165/137/104, z +3/-17/-32
     # relative to the camera, ~35 apart): the vertical model pitched 62 deg, top collar just in front of the wall
     r.static('r11_tu_smalltube', (float(os.environ.get('TU_STX', 146.0)), -100.0, float(os.environ.get('TU_STZ', 69.0))), tuple(float(v) for v in os.environ.get('TU_STA', '62,0,0').split(',')))
+    if os.environ.get('TU_STV', 'off') != 'off':    # round 4: the film's column of rings above the sign (2207-2215)
+        r.static('r11_tu_smalltube', tuple(float(v) for v in os.environ['TU_STV'].split(',')), (0, 0, 0))
     r.static('r11_tu_htube', (100.0, -84.0, 278.0))           # the end: rings at x 100-102, z 277-280 (2214/2215 fits)
     if os.environ.get('TU_HT2', '118,-84,246') != 'off':        # a second camera-facing tube end lower down (2211: ring r 105 px at row 90)
         r.static('r11_tu_htube', tuple(float(v) for v in os.environ.get('TU_HT2', '118,-84,246').split(',')))
@@ -372,7 +392,8 @@ def shot_b(v, d, tracks):
         r.prop('r11_tu_turret_inv', np.array(B_HEAD[0][1]) + ho, (0, 0, 0), name='r11_tu_b_heldturret')
     # the white arm reaching into the iris (2148-2158), moving with the iris
     ao = [float(v) for v in os.environ.get('TU_ARMO', '-19,-11,79').split(',')]
-    ak = [(n * FRAME_T, o + np.array([B_IRIS[0] + ao[0], y + ao[1], z + ao[2]]), None) for n, y, z in B_IRIS_KEYS]
+    arr = [float(v) for v in os.environ.get('TU_ARMR', 'off').split(',')] if os.environ.get('TU_ARMR', 'off') != 'off' else None
+    ak = [(n * FRAME_T, o + np.array([B_IRIS[0] + ao[0], y + ao[1], z + ao[2]]), None if arr is None else (0.0, 0.0, float(np.interp(n, [2142, 2160], arr)))) for n, y, z in B_IRIS_KEYS]
     tracks.append(dict(name='r11_tu_b_arm', keys=ak, on=2142 * FRAME_T, off=2160 * FRAME_T))
     r.prop('r11_tu_arm', (B_IRIS[0] - 25.0, B_IRIS[1] - 15.0, 180.0), (0, 0, 0), name='r11_tu_b_arm')
     # a grey panel passes the camera downward (2166-2182: its lower edge top -> bottom of the frame, then its top edge):
@@ -410,7 +431,7 @@ def shot_b(v, d, tracks):
     r.prop('r11_tu_turret_open', np.array(B_EYE[ks[0]]) - EYE_OFF, TURRET_ANG, name='r11_tu_b_turret_open')
     # red glow over the lower body: a soft sprite just in front of the turret
     if GLOW_BAND:       # round 3: the film's red (R-G of 2083-2141): none above the waist, glow round the lower body, broad below
-        go = np.array([-14.0, 0.0, 0.0]); gm = 'r11_tu_glowband'
+        go = np.array([-14.0, 0.0, float(os.environ.get('TU_GLOWZ', 4.0))]); gm = 'r11_tu_glowband'   # round 4: 8 units up (film red from ~row 170 at 70.5; 8 fits the rows best but the edge score drops)
     else:
         go = np.array([-14.0, 0.0, -30.0]); gm = 'r11_tu_glow2'
     gk = [(t, p + EYE_OFF + go, None) for t, p, a in tk]

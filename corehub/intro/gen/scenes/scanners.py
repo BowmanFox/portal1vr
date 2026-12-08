@@ -8,6 +8,11 @@
   D 2468-2491  through the iris into the tube, collars in the dark, fade to black
 Round 3 (engine rules): only own unlit models (the stock cake and cube rendered black in the game), everything that does
 not move is prop_static without a name, hidden parts wait inside the shells.
+Round 4: shot A's camera starts right after the turret's last sample (the game tick at 74.0 had the old camera); the
+shaft's ring plates fitted to the film's radial profiles (data/sc_bands.json); the long red cone replaced by the film's
+sweeping wedge (2368-2390); the first scan head on its upper-left arm (2378-2399); the turn to the iris (2414-2436)
+built in the shaft with C2's iris copied in, C2 from 2436 with its track levelled; C2's iris re-measured; shot D's
+port timing. Round 3's C_BANDS / C_TURN are kept for reference only.
 Models and materials: models/scanners.py (prefix r11_sc)."""
 import json, math, os
 import numpy as np
@@ -154,7 +159,7 @@ A_KEYS = {
 
 def shot_a(v, d):
     o = A_ORIGIN
-    cam = [(ftime(2218), tuple(o), (0.0, 0.0, 0.0)), (ftime(2249, 'L') + 0.001, tuple(o), (0.0, 0.0, 0.0))]   # from 2218E
+    cam = [(73.9915, tuple(o), (0.0, 0.0, 0.0)), (ftime(2249, 'L') + 0.001, tuple(o), (0.0, 0.0, 0.0))]   # from just after the turret's last sample (2217L = 73.9907) so the game tick at 74.0 already has it
     d.override_camera(cam, fov=60.0)
     det = v.create_ent(classname='func_detail')
     # rust background behind both halves (static brush)
@@ -245,7 +250,9 @@ D_ORIGIN = np.array([2500.0, 8600.0, 7200.0])      # the iris' centre; the tube 
 D_PETAL_R = 43.6                                   # 2455 (iris 208 ahead): straight edges 40 px off the axes, outer arcs 132 px -> R 42-46
 # camera along +x: 2468E 161 before the iris (petals' outer arcs 177 px), iris passed at 2470.3, port wall (ring R 60:
 # 75 px at 2472, 143 at 2474) passed at 2475.5, then collars every 3 frames 360 apart (82.7: collars 245 / 60 px)
-D_KEYS = [(2468.0, -161.0), (2470.3, 0.0), (2475.5, 470.0), (2479.5, 950.0), (2492.0, 2450.0)]
+D_KEYS = [(2468.0, -225.0), (2470.3, 0.0), (2472.0, 94.0), (2474.0, 273.0), (2476.2, 470.0), (2479.5, 950.0), (2492.0, 2450.0)]
+# round 4: from the port ring's film radii (75 px at 2472, 143 at 2474 -> 376 / 197 ahead) the port wall is passed at
+# 2476.2, not 2475.5 (round 3 drew the ring twice too big at 82.55)
 D_PORT_X = 470.0
 D_COLLAR0 = 950.0; D_COLLAR_STEP = 360.0
 D_FLOOR = -260.0; D_FLOOR_END = 3200.0
@@ -269,12 +276,12 @@ def shot_d(v, d):
         prop(v, pet, o + np.array([0.0, off * math.cos(a), off * math.sin(a)]), (0.0, 0.0, -90.0 + 90 * k + 90), static=True)
     # the wall around the iris (rust) and the wall with the port further on
     rust = Mesh()
-    for x0, hole in ((-6.0, 1.25 * D_PETAL_R + 18.0), (D_PORT_X, 62.0)):
+    for x0, hole in ((-6.0, 1.25 * D_PETAL_R + 18.0), (D_PORT_X + 3.0, 50.0)):      # round 4: port hole inside the collar (no black corners)
         # square slab with a square hole, facing -x (toward the camera)
         H = 1600.0
         for (y0, y1, z0, z1) in ((-H, -hole, -H, H), (hole, H, -H, H), (-hole, hole, -H, -hole), (-hole, hole, hole, H)):
             q = [V(x0, y0, z0), V(x0, y0, z1), V(x0, y1, z1), V(x0, y1, z0)]
-            uv = [(y0 / 768.0, z0 / 768.0), (y0 / 768.0, z1 / 768.0), (y1 / 768.0, z1 / 768.0), (y1 / 768.0, z0 / 768.0)]
+            uv = [(y0 / 240.0, z0 / 240.0), (y0 / 240.0, z1 / 240.0), (y1 / 240.0, z1 / 240.0), (y1 / 240.0, z0 / 240.0)]      # round 4: finer rust (film 2471)
             rust.tri('r11_sc_rust', q[0], q[1], q[2], uv=[uv[0], uv[1], uv[2]]); rust.tri('r11_sc_rust', q[0], q[2], q[3], uv=[uv[0], uv[2], uv[3]])
     prop(v, model('r11_sc_d_walls', rust), o, static=True)
     # grey iris frame behind the petals (seen in the gaps), the tube's mouth: dark 12-gon line, grey ring
@@ -372,20 +379,55 @@ C_WALL_R = 330.0
 C_HEAD = dict(z=-372.0, arm_angle=225.0)
 C_CUBE = dict(n0=2255.0, z0=302.0, vz=-9.6, size=35.6)     # film 2255 / 2290 / 2306: cube 45 / 235 / 330 below the camera
 # red beams (eye, direction, length, end radius, visible t0-t1)
-C_RED = [((-128.0, 318.0), (-0.45, 0.35, -1.0), 420.0, 10.0, 74.0, 80.0)]     # (cones from the top boards' eyes toward the bottom made a red disc at the centre, not the film's wedges: left out)
+C_RED = []      # round 4: the one long cone (74-80 s) crossed the frame where the film shows no beam (2274-2366); the film's
+                # sweeping wedge 2368-2390 is now Sc_Beam's (beam_hook).  Round 3's note: (cones from the top boards' eyes toward the bottom made a red disc at the centre, not the film's wedges: left out)
+
+
+def tone_mat(t):
+    """flat unlit grey of film tone t (0-255), quantised to steps of 4"""
+    t = int(max(4, min(252, round(t / 4.0) * 4)))
+    from lib.gen import mat as gmat
+    return gmat('r11_sc_t%03d' % t, (t / 255.0,) * 3)
+
+
+def fitted_bands():
+    """round 4: the ring plates fitted to the film's angular-mean radial profiles 75.95-79.95 s (first-hit model of
+    flat 12-gon plates with lips, the wall and the floor; offline out/sc_tools/bandfit.py, rms 9 grey levels against
+    19.5 for round 3's bands): data/sc_bands.json (apothems, heights, film tones of the plate tops, lip top / bottom)"""
+    return json.load(open(os.path.join(HERE, 'data', 'sc_bands.json')))
+
+
+IRIS_IN_SHAFT = []      # the turn's iris centre in shaft coordinates (set by turn_c)
+
+
+def band_mesh(B, phase=math.radians(15)):
+    m = Mesh()
+    ia = math.atan2(IRIS_IN_SHAFT[1], IRIS_IN_SHAFT[0]) if IRIS_IN_SHAFT else None
+    for b in B['bands'][:-1]:                     # the last one is the ring at -460 (its own named model)
+        r0, z0, r1, z1 = b['r0'], b['z0'], b['r1'], b['z1']
+        A = SM._ngon(r0, 12, phase); Bo = SM._ngon(r1, 12, phase); top = tone_mat(b['top'])
+        near = ia is not None and abs(z0 - IRIS_IN_SHAFT[2]) < 20.0
+        for k in range(12):
+            j = (k + 1) % 12
+            if near:                              # film 2430-2440: no plate in front of the iris (the wall shows above and below it)
+                ak = math.atan2(A[k][1] + A[j][1], A[k][0] + A[j][0])
+                if abs((ak - ia + math.pi) % (2 * math.pi) - math.pi) < math.radians(50): continue
+            m.quad(top, V(A[k][0], A[k][1], z0), V(Bo[k][0], Bo[k][1], z1), V(Bo[j][0], Bo[j][1], z1), V(A[j][0], A[j][1], z0))
+            m.quad('r11_sc_band_under', V(A[j][0], A[j][1], z0 - 2), V(Bo[j][0], Bo[j][1], z1 - 2), V(Bo[k][0], Bo[k][1], z1 - 2), V(A[k][0], A[k][1], z0 - 2))
+        if b['lip'] > 1.0 and not near:
+            ns = 3
+            for s in range(ns):
+                za = z0 - b['lip'] * s / ns; zb = z0 - b['lip'] * (s + 1) / ns
+                f = (s + 0.5) / ns
+                SM.wall_z(m, zb, za, r0, tone_mat(b['lt'] + (b['lb'] - b['lt']) * f), 12, inward=True, phase=phase)
+    return m
 
 
 def shaft_c(v, o):
     det = v.create_ent(classname='func_detail')
+    B = fitted_bands()
     # ring bands (static, one model)
-    bm = Mesh()
-    for r0, z0, r1, z1, kind, lip in C_BANDS:
-        b = SM.band(r0, z0, r1, z1, lip=lip, phase=math.radians(15))
-        if kind == 'dark':
-            for t in b.tris:
-                if t.mat.startswith('r11_sc_band') and t.mat not in ('r11_sc_band_under', 'r11_sc_band_lip'): t.mat = 'r11_sc_band_mid'
-        bm.add(b)
-    prop(v, model('r11_sc_bands', bm), o, (0, 0, 0), static=True)
+    prop(v, model('r11_sc_bands', band_mesh(B)), o, (0, 0, 0), static=True)
     z, a0, a1 = C_RING
     m = Mesh(); SM.annulus_z(m, 0.0, a0 + 7.0, a1, 'r11_sc_ring_top', 12, True); SM.annulus_z(m, 0.0, a0 + 3.0, a0 + 7.0, 'r11_sc_line', 12, True)
     SM.annulus_z(m, 0.0, a0, a0 + 3.0, 'r11_sc_ring_top', 12, True)
@@ -409,7 +451,9 @@ def shaft_c(v, o):
     SM.annulus_z(fl, 2.0, 23.0, 38.0, 'r11_sc_grey', 12, True)
     prop(v, model('r11_sc_floor_c', fl), o + np.array([0.0, 0.0, C_FLOOR]), (0, 0, 0), static=True)
     # shaft wall beyond the bands (dim rust, 12-gon)
-    prop(v, model('r11_sc_wall_c', SM.shaft_wall(C_WALL_R, C_FLOOR, 1200.0, material='r11_sc_rust_dark', uv=(600.0, 400.0))), o, (0, 0, 0), static=True)
+    from lib.gen import mat as gmat
+    gmat('r11_sc_rust_wall', (B['wall_tone'] / 52.2,) * 3, base='models/corehub_intro/r11_sc_rusttex')   # rust texture mean 52.2
+    prop(v, model('r11_sc_wall_c', SM.shaft_wall(B['wall'], C_FLOOR, 1200.0, material='r11_sc_rust_wall', uv=(600.0, 400.0))), o, (0, 0, 0), static=True)
     # eyes at the boards' inner ends (lens toward the shaft axis), red beams from some of them
     em = model('r11_sc_eye2', SM.eye(6.0))
     for k, (z, ang) in enumerate(C_BOARDS):
@@ -457,7 +501,8 @@ function Sc_Head(t) {
     local f=(t-78.9)/1.1; if(f>1)f=1; if(f<0)f=0;
     local z=Lerp1(scHeadZ,t);
     local p=(t<78.9)?scPark:Vector(%.2f+(%.2f)*f, %.2f+(%.2f)*f, %.2f+z);
-    foreach(nm in ["r11_sc_c_head","r11_sc_c_cones"]) MoveProp(nm,p);
+    if(t>80.535) p=scPark;     // round 4: the turn (from 2414) has its own head (Sc_Head2)
+    MoveProp("r11_sc_c_head",p); MoveProp("r11_sc_c_cones",(t<80.17)?scPark:p);     // round 4: the cones open at 2403 (film: a silver device before)
     MoveProp("r11_sc_c_arm",(t<78.9)?scPark:p+Vector(0,0,-30));
     MoveProp("r11_sc_c_ring",(t>80.62)?scPark:Vector(%.2f,%.2f,%.2f));
 }''' % (hz, hz, hz - 650.0 * (81.2 - 80.53), o[0] + 40.0, -50.0, o[1] + 40.0, -40.0, o[2], o[0], o[1], o[2] + C_RING[0]))
@@ -497,26 +542,216 @@ function Sc_Cube(t) {
 C_TURN = 32.0      # degrees by 2430 (smoothstep from 2414); 50 lost the scan head above the frame at 81.0, a slow ramp kept it too central
 
 
+# the red scanning beam of 2368-2390 (pink translucent wedge from the device on the upper-left arm, sweeping from
+# pointing down to pointing right while it widens). Measured per film frame on the pink pixels (offline
+# out/sc_tools/wedge.py: apex, axis angle phi from screen-down toward the right, opening angle); built as a flat wedge
+# 60 units ahead of the camera, placed per 60 Hz sample by Sc_Beam (three opening angles as separate props)
+C_BEAM_D = 60.0
+C_BEAM_W = (6.0, 11.0, 20.0)
+C_BEAM = [(2368, 226, 14, 0.0, 0), (2370, 214, 30, 7.0, 0), (2372, 195, 6, 16.0, 0), (2374, 164, -40, 22.0, 0), (2376, 112, -46, 38.0, 1),
+          (2378, 90, -50, 49.0, 1), (2380, 154, -3, 52.0, 2), (2382, 110, -40, 57.0, 2), (2384, 125, -21, 67.0, 2), (2386, 124, -23, 74.0, 2),
+          (2388, 250, 6, 80.0, 2), (2390, 313, 1, 83.0, 1)]
+
+
+def beam_hook(v, d, cam):
+    from lib.mesh import angle_matrix
+    park = C_ORIGIN + np.array([0.0, 0.0, C_FLOOR - 200.0])
+    for i, w in enumerate(C_BEAM_W):
+        m = Mesh(); L = 140.0; h = L * math.tan(math.radians(w / 2))
+        m.tri('r11_sc_red', V(0, 0, 0), V(0, h, -L), V(0, -h, -L)); m.tri('r11_sc_red', V(0, 0, 0), V(0, -h, -L), V(0, h, -L))
+        prop(v, model('r11_sc_beam%d' % i, m), park, (0, 0, 0), 'r11_sc_c_beam%d' % i)
+    ts = np.array([c[0] for c in cam]); rows = []
+    fr = np.array([k[0] for k in C_BEAM], float)
+    for n in range(C_BEAM[0][0], C_BEAM[-1][0] + 1):
+        for mo in 'EL':
+            t = ftime(n, mo); f_ = n + (0.5 if mo == 'L' else 0.0)
+            j = int(np.clip(np.searchsorted(fr, f_, side='right') - 1, 0, len(fr) - 2)); a = (f_ - fr[j]) / (fr[j + 1] - fr[j])
+            px, py, phi = [C_BEAM[j][q] + (C_BEAM[j + 1][q] - C_BEAM[j][q]) * a for q in (1, 2, 3)]
+            var = C_BEAM[j][4] if a < 0.5 else C_BEAM[j + 1][4]
+            k = int(np.argmin(np.abs(ts - t))); M = angle_matrix(*cam[k][2]); f, left, up = M[:, 0], M[:, 1], M[:, 2]
+            dd = C_BEAM_D
+            p = np.array(cam[k][1]) + f * dd - left * (px - 319.5) * dd / F_PX - up * (py - 199.5) * dd / F_PX
+            al = math.radians(phi)                      # model -Z (screen down) -> phi toward screen right
+            u2 = math.cos(al) * up + math.sin(al) * left
+            rows.append('[%.4f,%d,Vector(%.2f,%.2f,%.2f),"%.2f %.2f %.2f"]' % ((t, var) + tuple(p) + tuple(qangle(f, u2))))
+    d.append('''scBeam <- [%s];
+scBeamPark <- Vector(%.1f,%.1f,%.1f);
+function Sc_Beam(t) {
+    if(t<78.8 || t>79.9) return;
+    local hit=null;
+    foreach(r in scBeam) if(r[0]-t<0.0085 && t-r[0]<0.0085) { hit=r; break; }
+    for(local i=0;i<3;i++) {
+        local e=Entities.FindByName(null,"r11_sc_c_beam"+i); if(e==null) continue;
+        if(hit!=null && hit[1]==i) { e.SetOrigin(hit[2]); e.__KeyValueFromString("angles",hit[3]); } else e.SetOrigin(scBeamPark);
+    }
+}''' % (','.join(rows), park[0], park[1], park[2]))
+    d.hook('Sc_Beam(t);', late=True)
+
+
+# the first scan head (2378-2399): a small head with three yellow lobes on a white arm from the upper left, growing at
+# the centre as the camera comes down to it, then passing beside the camera to the upper left. Film (yellow pixels,
+# offline out/sc_tools/yellow.py): centre and width per frame; the depth is width-based for a head 5.8 units across
+C_HEAD1_W = 5.8
+C_HEAD1 = [(2378, 258, 186, 16), (2380, 265, 192, 19), (2382, 282, 204, 22), (2384, 299, 216, 27), (2386, 312, 224, 30), (2388, 316, 232, 38),
+           (2390, 323, 232, 44), (2392, 300, 237, 92), (2394, 281, 227, 107), (2396, 179, 182, 122), (2398, 49, 107, 110), (2399, 0, 70, 100)]
+
+
+def head1_hook(v, d, cam):
+    from lib.mesh import angle_matrix
+    ts = np.array([c[0] for c in cam])
+    k = int(np.argmin(np.abs(ts - ftime(2390)))); M = angle_matrix(*cam[k][2]); f, left, up = M[:, 0], M[:, 1], M[:, 2]
+    s = C_HEAD1_W / 26.0
+    hd = Mesh()
+    for j in range(3):
+        a = math.radians(90 + 120 * j)
+        c = (left * math.cos(a) + up * math.sin(a)) * 7.5 * s
+        hd.sphere(V(*(c - f * 3.0 * s)), 7.0 * s, 'r11_sc_yellow', n=10, m=6)
+    hd.sphere(V(*(f * 3.0 * s)), 5.0 * s, 'r11_sc_grey', n=10, m=6)
+    arm = (left + up) / math.sqrt(2) + f * 0.5; arm /= np.linalg.norm(arm)
+    side = np.cross(arm, f); side /= np.linalg.norm(side)
+    R3 = np.c_[arm, side, np.cross(arm, side)]
+    hd.obox(V(*(f * 2.0 * s + arm * 200.0)), V(200.0, 0.45, 0.45), R3, "r11_sc_white")
+    hd.obox(V(*(f * 2.0 * s + arm * 1.5)), V(1.5, 0.7, 0.7), R3, "r11_sc_white")
+    park = C_ORIGIN + np.array([0.0, 0.0, C_FLOOR - 250.0])
+    prop(v, model('r11_sc_head1', hd), park, (0, 0, 0), 'r11_sc_c_head1')
+    rows = []
+    fr = np.array([q[0] for q in C_HEAD1], float)
+    for n in range(C_HEAD1[0][0], C_HEAD1[-1][0] + 1):
+        for mo in 'EL':
+            t = ftime(n, mo); f_ = n + (0.5 if mo == 'L' else 0.0)
+            j = int(np.clip(np.searchsorted(fr, f_, side='right') - 1, 0, len(fr) - 2)); a = min(1.0, (f_ - fr[j]) / (fr[j + 1] - fr[j]))
+            px, py, w = [C_HEAD1[j][q] + (C_HEAD1[j + 1][q] - C_HEAD1[j][q]) * a for q in (1, 2, 3)]
+            k = int(np.argmin(np.abs(ts - t))); M = angle_matrix(*cam[k][2]); f, left, up = M[:, 0], M[:, 1], M[:, 2]
+            D = F_PX * C_HEAD1_W / w
+            p = np.array(cam[k][1]) + f * D - left * (px - 319.5) * D / F_PX - up * (py - 199.5) * D / F_PX
+            rows.append('[%.4f,Vector(%.2f,%.2f,%.2f)]' % ((t,) + tuple(p)))
+    d.append("""scHead1 <- [%s];
+function Sc_Head1(t) {
+    if(t<79.0 || t>80.1) return;
+    local hit=null;
+    foreach(r in scHead1) if(r[0]-t<0.0085 && t-r[0]<0.0085) { hit=r; break; }
+    MoveProp("r11_sc_c_head1",(hit!=null)?hit[1]:Vector(%.1f,%.1f,%.1f));
+}""" % (','.join(rows), park[0], park[1], park[2]))
+    d.hook('Sc_Head1(t);', late=True)
+
+
+# ------------------------------------------------------------------------------------------------ the turn (round 4)
+# film 2414-2436: the camera pitches from looking down the shaft to looking at the shaft wall with the iris, the scan
+# head stays near the picture's centre, shrinking as it drops toward the iris (film yellow pixels: centre, width), the
+# ring plates and posts sweep through the frame as dark arcs, the iris rises from the bottom (2430-2436). Built in the
+# shaft: the turn ends on shot C2's camera pose at 2436, and C2's iris, wall patch and head are copied into the shaft
+# with the rigid map that takes C2's camera at 2436 onto the shaft camera (the turn angle is chosen so the C2 wall
+# stays parallel to the shaft axis); the cut to the C2 chamber is at 2436.
+C_TURN_END = 2436
+C_HEAD2 = [(2414, 345, 247, 300), (2416, 357, 211, 247), (2418, 375, 185, 219), (2420, 356, 181, 211), (2422, 343, 222, 169),
+           (2424, 339, 221, 137), (2426, 327, 165, 113), (2428, 319, 124, 105), (2430, 312, 136, 100), (2432, 318, 165, 96),
+           (2434, 324, 206, 93), (2436, 332, 200, 104)]
+C_HEAD2_W = 39.0
+
+
+def c2_head_mesh():
+    hd = Mesh()
+    for k, (dy, dx, dz) in enumerate(((-10.0, 3.0, 0.0), (10.0, 3.0, 0.0), (0.0, -6.0, -4.0))):
+        hd.sphere(V(dx, dy, -32.0 + dz), 9.5, 'r11_sc_yellow', n=12, m=8, squash=(1.0, 1.0, 1.6))
+    hd.sphere(V(0.0, 0.0, -4.0), 6.0, 'r11_sc_grey', n=10, m=6)
+    hd.box((-5.0, -6.0, 0.0), (5.0, 6.0, 16.0), 'r11_sc_white')
+    hd.box((-3.0, -3.0, 16.0), (3.0, 3.0, 140.0), 'r11_sc_white')
+    return hd
+
+
+def c2_iris_mesh(W=170.0):
+    """C2's wall patch (W half-size, no hole), petals, grey disc and hub in C2 coordinates (relative to C2_ORIGIN)"""
+    from lib.mesh import angle_matrix
+    ci = np.array([-0.5, -5.0, -2.0]); R2 = D_PETAL_R; off2 = 25.5
+    m = Mesh()
+    q = [V(0.0, -W, -W), V(0.0, -W, W), V(0.0, W, W), V(0.0, W, -W)]
+    uv = [(-W / 160.0, -W / 160.0), (-W / 160.0, W / 160.0), (W / 160.0, W / 160.0), (W / 160.0, -W / 160.0)]
+    m.tri('r11_sc_rust', q[0], q[1], q[2], uv=[uv[0], uv[1], uv[2]]); m.tri('r11_sc_rust', q[0], q[2], q[3], uv=[uv[0], uv[2], uv[3]])
+    m.transform(offset=(0.0, ci[1], ci[2]))
+    pet = SM.I.quarter().transform(scale=R2 / SM.I.PETAL_R)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        m.add(pet, R=angle_matrix(0.0, 0.0, 90.0 * k), offset=ci + np.array([-1.0, off2 * math.cos(a), off2 * math.sin(a)]))
+    fr = Mesh(); rd = (off2 / math.sqrt(2) + R2) * 0.985
+    fr.poly('r11_sc_grey', [V(0.0, rd * math.cos(2 * math.pi * j / 48), rd * math.sin(2 * math.pi * j / 48)) for j in range(48)][::-1])
+    hub = Mesh()
+    SM.annulus_z(hub, 0.0, 0.0, 29.0, 'r11_sc_grey', 12, True); SM.annulus_z(hub, 0.0, 29.0, 34.0, 'r11_sc_line', 12, True)
+    for a in (45.0, 135.0):
+        hub.obox(V(0, 0, 0.2), V(31.0, 0.7, 0.15), rot_z(a), 'r11_sc_line')
+    fr.add(hub.transform(R=rot_y(-90)), offset=(-2.5, 0.0, 0.0))
+    m.add(fr, offset=ci + np.array([-0.3, 0.0, 0.0]))
+    return m
+
+
+def _basis(f, u):
+    f = np.asarray(f, float); f = f / np.linalg.norm(f); u = np.asarray(u, float); u = u - f * (u @ f); u /= np.linalg.norm(u)
+    return np.c_[f, np.cross(u, f), u]
+
+
+def turn_c(v, d, cam):
+    """extends `cam` (shaft, ends 2412L) with the turn 2413 .. C_TURN_END-1; returns the C2 -> shaft map (R, t)"""
+    from lib.mesh import angle_matrix
+    from scipy.optimize import brentq
+    last = cam[-1]; p0 = np.array(last[1]); t0 = last[0]
+    M0 = angle_matrix(*last[2]); f0, u0 = M0[:, 0], M0[:, 2]
+    def pose(fr, TH):
+        a = min(1.0, max(0.0, (fr - 2414.0) / (C_TURN_END - 2414.0))); th = math.radians(TH * a * a * (3 - 2 * a))
+        f = math.cos(th) * f0 - math.sin(th) * u0; u = math.cos(th) * u0 + math.sin(th) * f0
+        t = fr * FT
+        return p0 + np.array([0.0, 0.0, -4.0 * min(t - t0, (2426 * FT - t0)) / FT]), f, u
+    trc = level_c2(c2_track())
+    k = min(range(len(trc)), key=lambda i: abs(trc[i][0] - ftime(C_TURN_END)))
+    Bc = _basis(trc[k][2], trc[k][3]); pc = trc[k][1]
+    def Rof(TH):
+        p, f, u = pose(float(C_TURN_END), TH); return _basis(f, u) @ Bc.T, p
+    TH = brentq(lambda th: (Rof(th)[0] @ np.array([1.0, 0, 0]))[2], 40.0, 140.0)
+    R, ps = Rof(TH); tv = (ps - C_ORIGIN) - R @ pc
+    IRIS_IN_SHAFT[:] = list(R @ np.array([-0.5, -5.0, -2.0]) + tv)
+    for n in range(2413, C_TURN_END):
+        for mo in 'EL':
+            fr = n + (0.5 if mo == 'L' else 0.0)
+            p, f, u = pose(fr, TH)
+            cam.append((ftime(n, mo), tuple(p), qangle(f, u)))
+    # the iris group and the head in the shaft
+    ir = c2_iris_mesh().transform(R=R)
+    prop(v, model('r11_sc_turn_iris', ir), C_ORIGIN + tv, (0, 0, 0), static=True)
+    hd = c2_head_mesh().transform(offset=(0.0, 0.0, 33.3)).transform(R=R)
+    park = C_ORIGIN + np.array([0.0, 0.0, C_FLOOR - 300.0])
+    prop(v, model('r11_sc_head2', hd), park, (0, 0, 0), 'r11_sc_c_head2')
+    ts = np.array([c[0] for c in cam]); rows = []
+    fr_ = np.array([q[0] for q in C_HEAD2], float)
+    for n in range(C_HEAD2[0][0], C_TURN_END):
+        for mo in 'EL':
+            t = ftime(n, mo); f_ = n + (0.5 if mo == 'L' else 0.0)
+            j = int(np.clip(np.searchsorted(fr_, f_, side='right') - 1, 0, len(fr_) - 2)); a = min(1.0, (f_ - fr_[j]) / (fr_[j + 1] - fr_[j]))
+            px, py, w = [C_HEAD2[j][q] + (C_HEAD2[j + 1][q] - C_HEAD2[j][q]) * a for q in (1, 2, 3)]
+            kk = int(np.argmin(np.abs(ts - t))); M = angle_matrix(*cam[kk][2]); f, left, up = M[:, 0], M[:, 1], M[:, 2]
+            D = F_PX * C_HEAD2_W / w
+            p = np.array(cam[kk][1]) + f * D - left * (px - 319.5) * D / F_PX - up * (py - 199.5) * D / F_PX
+            rows.append('[%.4f,Vector(%.2f,%.2f,%.2f)]' % ((t,) + tuple(p)))
+    d.append("""scHead2 <- [%s];
+function Sc_Head2(t) {
+    if(t<80.4 || t>81.4) return;
+    local hit=null;
+    foreach(r in scHead2) if(r[0]-t<0.0085 && t-r[0]<0.0085) { hit=r; break; }
+    MoveProp("r11_sc_c_head2",(hit!=null)?hit[1]:Vector(%.1f,%.1f,%.1f));
+}""" % (','.join(rows), park[0], park[1], park[2]))
+    d.hook('Sc_Head2(t);', late=True)
+    print('scanners turn: %.1f deg, iris at %s (shaft)' % (TH, np.round(IRIS_IN_SHAFT, 1)))
+    return R, tv
+
+
 def shot_c(v, d):
     tr = c_track()
     tr = [x for x in tr if 2264 <= int(round((x[0] - FT / 4) / FT)) <= 2412]
     cam = c_camera(tr, ftime(2250), ftime(2412, 'L'), C_ORIGIN)
-    # 2413-2429 (COLMAP lost the camera): it goes on down slowly and pitches toward the picture's bottom (film: the
-    # ring at -460 slides up out of the frame 2416-2421, the scan head moves to the top centre, the wall's dark bands
-    # cross the frame 2422-2429), C_TURN degrees by 2430 where shot C2 takes over
-    from lib.mesh import angle_matrix
-    last = cam[-1]; p0 = np.array(last[1]); t0 = last[0]
-    M0 = angle_matrix(*last[2]); f0, u0 = M0[:, 0], M0[:, 2]
-    for n in range(2413, 2430):
-        for mo in 'EL':
-            t = ftime(n, mo); fr = n + (0.5 if mo == 'L' else 0.0)
-            a = min(1.0, max(0.0, (fr - 2414.0) / (2430.0 - 2414.0))); th = math.radians(C_TURN * a * a * (3 - 2 * a))
-            f = math.cos(th) * f0 - math.sin(th) * u0; u = math.cos(th) * u0 + math.sin(th) * f0
-            cam.append((t, tuple(p0 + np.array([0.0, 0.0, -4.0 * (t - t0) / FT])), qangle(f, u)))
+    turn_c(v, d, cam)
     d.override_camera(cam, fov=60.0)
     red = shaft_c(v, C_ORIGIN)
     cube_hook(d, C_ORIGIN, cam)
     head_hook(d, C_ORIGIN, red)
+    beam_hook(v, d, cam)
+    head1_hook(v, d, cam)
 
 
 # ------------------------------------------------------------------------------------------------ shot C, part 2
@@ -539,44 +774,63 @@ def c2_track():
 def chamber_c2(v, o):
     det = v.create_ent(classname='func_detail')
     # rust wall with the iris opening
-    rust = Mesh(); H = 700.0; hole = 1.25 * D_PETAL_R + 18.0
+    # round 4 (film 2455 against the levelled track): the iris 0.875 x round 3's size, 11 px right of round 3's place;
+    # the grey frame shows only in the gaps between the petals (a disc as wide as the petals reach along the axes, no
+    # grey ring outside them); the closed hub: grey disc r 25 with a dark 12-gon ring 25-29 and a dark cross
+    k2 = 1.0; ci = np.array([-0.5, -5.0, -2.0])            # iris centre (screen right = -y)
+    R2 = D_PETAL_R * k2; off2 = 25.5 * k2
+    rust = Mesh(); H = 700.0; hole = 28.0
     for (y0, y1, z0, z1) in ((-H, -hole, -H, H), (hole, H, -H, H), (-hole, hole, -H, -hole), (-hole, hole, hole, H)):
         q = [V(0.0, y0, z0), V(0.0, y0, z1), V(0.0, y1, z1), V(0.0, y1, z0)]
-        uv = [(y0 / 640.0, z0 / 640.0), (y0 / 640.0, z1 / 640.0), (y1 / 640.0, z1 / 640.0), (y1 / 640.0, z0 / 640.0)]
+        uv = [(y0 / 160.0, z0 / 160.0), (y0 / 160.0, z1 / 160.0), (y1 / 160.0, z1 / 160.0), (y1 / 160.0, z0 / 160.0)]
         rust.tri('r11_sc_rust', q[0], q[1], q[2], uv=[uv[0], uv[1], uv[2]]); rust.tri('r11_sc_rust', q[0], q[2], q[3], uv=[uv[0], uv[2], uv[3]])
-    prop(v, model('r11_sc_c2_wall', rust), o, static=True)
-    # the iris (same parts as shot D), the tube behind it
-    pet = model('r11_sc_petal_d', SM.I.quarter().transform(scale=D_PETAL_R / SM.I.PETAL_R))
-    off = 25.5
+    prop(v, model('r11_sc_c2_wall', rust), o + np.array([0.0, ci[1], ci[2]]), static=True)
+    pet = model('r11_sc_petal_c2', SM.I.quarter().transform(scale=R2 / SM.I.PETAL_R))
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        prop(v, pet, o + np.array([-1.0, off * math.cos(a), off * math.sin(a)]), (0.0, 0.0, 90.0 * k), static=True)
-    prop(v, 'r11_sc_d_frame', o + np.array([2.0, 0.0, 0.0]), static=True)
-    for k in range(4):
-        a = math.radians(45 + 90 * k); c = np.array([0.0, 34.0 * math.cos(a), 34.0 * math.sin(a)])
-        E.add_box(v, o + c + np.array([0.0, -0.9, -0.9]), o + c + np.array([900.0, 0.9, 0.9]), 'corehub_intro/r11_sc_rail_b', ent=det)
+        prop(v, pet, o + ci + np.array([-1.0, off2 * math.cos(a), off2 * math.sin(a)]), (0.0, 0.0, 90.0 * k), static=True)
+    fr = Mesh(); rd = (off2 / math.sqrt(2) + R2) * 0.985
+    fr.poly('r11_sc_grey', [V(0.0, rd * math.cos(2 * math.pi * j / 48), rd * math.sin(2 * math.pi * j / 48)) for j in range(48)][::-1])
+    hub = Mesh()
+    SM.annulus_z(hub, 0.0, 0.0, 29.0, "r11_sc_grey", 12, True); SM.annulus_z(hub, 0.0, 29.0, 34.0, "r11_sc_line", 12, True)
+    for a in (45.0, 135.0):
+        hub.obox(V(0, 0, 0.2), V(31.0, 0.7, 0.15), rot_z(a), "r11_sc_line")
+    fr.add(hub.transform(R=rot_y(-90)), offset=(-2.5, 0.0, 0.0))
+    prop(v, model('r11_sc_c2_frame', fr), o + ci + np.array([-0.3, 0.0, 0.0]), static=True)
     E.add_box(v, o + np.array([700.0, -300.0, -300.0]), o + np.array([720.0, 300.0, 300.0]), 'corehub_intro/r11_sc_rust_b', ent=det)
     # dark posts and beams in front of the wall
     for (x, y), w in C2_POSTS:
         E.add_box(v, o + np.array([x - w / 2, y - w / 2, -500.0]), o + np.array([x + w / 2, y + w / 2, 500.0]), 'corehub_intro/r11_sc_rail_b', ent=det)
     for x, z, h in C2_BEAMS:
         E.add_box(v, o + np.array([x - 8.0, -500.0, z - h / 2]), o + np.array([x + 8.0, 500.0, z + h / 2]), 'corehub_intro/r11_sc_rail_b', ent=det)
-    # scan head hanging on its white arm, three translucent yellow cones down toward the iris (own model; film 2458:
-    # cones x 280-370 / y 20-115 px at ~184 ahead -> 36 units wide, 38 tall; the stock-size head was twice as wide)
+    # scan head hanging on its white arm, three translucent yellow lobes down toward the iris (own model; round 4: film
+    # 2455 lobes x 280-380 / y 30-115 px: a heart of two side lobes and a front one, 12 units lower than round 3's)
     hd = Mesh()
-    for k, (dy, dx) in enumerate(((-9.0, 2.0), (9.0, 2.0), (0.0, -6.0))):
-        hd.sphere(V(dx, dy, -14.0), 8.0, 'r11_sc_yellow', n=12, m=8, squash=(1.0, 1.0, 1.9))
-    hd.sphere(V(0.0, 0.0, 2.0), 6.0, 'r11_sc_grey', n=10, m=6)
-    hd.box((-5.0, -6.0, 6.0), (5.0, 6.0, 16.0), 'r11_sc_white')
+    for k, (dy, dx, dz) in enumerate(((-10.0, 3.0, 0.0), (10.0, 3.0, 0.0), (0.0, -6.0, -4.0))):
+        hd.sphere(V(dx, dy, -32.0 + dz), 9.5, "r11_sc_yellow", n=12, m=8, squash=(1.0, 1.0, 1.6))
+    hd.sphere(V(0.0, 0.0, -4.0), 6.0, 'r11_sc_grey', n=10, m=6)
+    hd.box((-5.0, -6.0, 0.0), (5.0, 6.0, 16.0), 'r11_sc_white')
     hd.box((-3.0, -3.0, 16.0), (3.0, 3.0, 140.0), 'r11_sc_white')
     prop(v, model('r11_sc_c2_head', hd), o + C2_HEAD + np.array([0.0, 0.0, 14.0]), (0, 0, 0), static=True)
-    E.add_box(v, o + np.array([-30.0, -37.0, 88.0]), o + np.array([-12.0, 37.0, 110.0]), 'corehub_intro/r11_sc_grey_b', ent=det)
+    E.add_box(v, o + np.array([-30.0, -37.0, 76.0]), o + np.array([-12.0, 37.0, 98.0]), "corehub_intro/r11_sc_grey_b", ent=det)   # round 4: 12 lower (film 2440)
     shell(v, o + np.array([-700.0, -800.0, -800.0]), o + np.array([800.0, 800.0, 800.0]))
 
 
+def level_c2(tr, n_ref=2454):
+    """round 4: rotate the C2 track about the iris centre so that the camera at n_ref looks square at the wall (film
+    2440-2466: the posts' edges are vertical and parallel, the wall panel a rectangle; the measured track looked 10 deg
+    down at the wall and drew it as a trapezoid). The iris (at the rotation centre) keeps its screen position."""
+    k = min(range(len(tr)), key=lambda i: abs(tr[i][0] - ftime(n_ref)))
+    f, u = tr[k][2] / np.linalg.norm(tr[k][2]), tr[k][3]
+    l = np.cross(u, f); l /= np.linalg.norm(l); u = np.cross(f, l)
+    ft = np.array([f[0], f[1], 0.0]); ft /= np.linalg.norm(ft); lt = np.cross([0, 0, 1.0], ft)
+    R = np.c_[ft, lt, [0, 0, 1.0]] @ np.c_[f, l, u].T
+    return [(t, R @ p, R @ ff, R @ uu) for t, p, ff, uu in tr]
+
+
 def shot_c2(v, d):
-    tr = c2_track()
-    cam = c_camera(tr, ftime(2430), ftime(2467, 'L'), C2_ORIGIN)
+    tr = level_c2(c2_track())
+    cam = c_camera(tr, ftime(C_TURN_END), ftime(2467, 'L'), C2_ORIGIN)
     d.override_camera(cam, fov=60.0)
     chamber_c2(v, C2_ORIGIN)
 

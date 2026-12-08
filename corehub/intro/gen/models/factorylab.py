@@ -26,7 +26,13 @@ def materials():
     mat('r11_fl_ccream', (0.86, 0.81, 0.73))
     mat('r11_fl_cinner', (0.22, 0.21, 0.20))
     ramp('r11_fl_corange', (0.62, 0.36, 0.17), factors=(0.35, 0.55, 0.78, 1.0))
-    ramp('r11_fl_arm', (0.70, 0.50, 0.16), factors=(0.25, 0.45, 0.7, 1.0))
+    ramp('r11_fl_arm', (0.56, 0.37, 0.12), factors=(0.25, 0.45, 0.7, 1.0))   # round 4: film arms dull orange-brown
+    ramp('r11_fl_post', (0.66, 0.42, 0.14), factors=(0.45, 0.7, 0.9, 1.0))
+    mat('r11_fl_rbar', (0.10, 0.09, 0.08))
+    ramp('r11_fl_pitg', (0.36, 0.35, 0.33), factors=(0.25, 0.45, 0.7, 1.0))
+    ramp('r11_fl_pitb', (0.30, 0.19, 0.09), factors=(0.25, 0.45, 0.7, 1.0))
+    mat('r11_fl_pitd', (0.07, 0.06, 0.05))
+    mat('r11_fl_cback', (0.12, 0.08, 0.05))
     ramp('r11_fl_armg', (0.58, 0.56, 0.53), factors=(0.25, 0.45, 0.7, 1.0))
     ramp('r11_fl_mach', (0.52, 0.51, 0.49), factors=(0.3, 0.5, 0.75, 1.0))
     mat('r11_fl_armdark', (0.10, 0.07, 0.03))
@@ -56,6 +62,7 @@ def materials():
     mat('r11_fl_lout', (0.13, 0.13, 0.14))
     mat('r11_fl_lin', (0.80, 0.78, 0.76), alpha=0.5, translucent=True)
     mat('r11_fl_glass1', (0.50, 0.53, 0.56), alpha=0.14, translucent=True)
+    ramp('r11_fl_lcopper', (0.50, 0.30, 0.18), factors=(0.30, 0.5, 0.75, 1.0))   # round 4: lab 2 cylinder collars (film 3244-3284: copper)
 
 
 def ring_z(m, z, r0, r1, material, n=N16, face=-1, phase=0.0):
@@ -81,18 +88,44 @@ def wall_z(m, z0, z1, r, material, n=N16, inward=True, phase=0.0):
 
 
 def fcollar(s=1.0):
-    """factory collar, axis +Z, front (white band, a thin plate r 40..61) at z = 0 facing -Z; housing 60 deep, outer
-    radius 82, 30 deep, open behind (radius 61)"""
+    """factory collar, axis +Z, front (white band r 40..61.06) at z = 0 facing -Z. Round 4 (film 97.5 front / 99.25
+    back): from the front only the white band shows (no orange ring around it), from behind a copper ring r 61..82 at
+    the band's plane with a dark brown ring inside it -> one-sided copper ring facing +Z, copper inside wall, no outer wall"""
     m = Mesh(); ph = 360.0 / 32
     ring_z(m, 0.0, 40 * s, 61.06 * s, 'r11_fl_cwhite', phase=ph)
-    ring_z(m, 1.0 * s, 40 * s, 61.06 * s, 'r11_fl_cinner', face=+1, phase=ph)
+    ring_z(m, 1.0 * s, 40 * s, 61.06 * s, 'r11_fl_cback', face=+1, phase=ph)
     h = Mesh()
-    wall_z(h, 0.0, 30 * s, 82 * s, 'r11_fl_corange', inward=False, phase=ph)
-    ring_z(h, 0.0, 61.06 * s, 82 * s, 'r11_fl_corange', phase=ph)         # (round 3: a cream face as at 97.0 lowered the tone at 97.5-97.75)
-    wall_z(h, 0.0, 30 * s, 61.06 * s, 'r11_fl_corange', inward=True, phase=ph)   # film 99.25-99.5: copper inside
-    ring_z(h, 30 * s, 61.06 * s, 82 * s, 'r11_fl_corange', face=+1, phase=ph)
+    ring_z(h, 1.0 * s, 61.06 * s, 82 * s, 'r11_fl_corange', face=+1, phase=ph)
+    wall_z(h, 1.0 * s, 30 * s, 61.06 * s, 'r11_fl_corange', inward=True, phase=ph)
     h.shade('r11_fl_corange', light=(0.3, 0.5, -0.8))
     m.add(h)
+    return m
+
+
+def railing(L=4200.0, step=230.0):
+    """factory railing along +x from x = 0 to L (film 97-99.5: orange-brown posts, dark top bars at z -25 / -60 at
+    y -380, the pit below): posts from z -230 to -20 every `step`; z = 0 is the room's tube level"""
+    m = Mesh(); p = Mesh()
+    for x in np.arange(0.0, L, step):
+        p.box((x - 2, -2, -140), (x + 2, 2, -20), 'r11_fl_post')
+    p.shade('r11_fl_post', light=(-0.5, 0.6, 0.4))
+    m.add(p)
+    for z in (-25.0, -60.0, -110.0):
+        m.box((0, -2, z - 2), (L, 2, z + 2), 'r11_fl_rbar')
+    return m
+
+
+def pitmach():
+    """machinery in the pit beyond the railing (film 97.75 / 98.25: grey roller assemblies, brown drums, dark frames)"""
+    m = Mesh(); g = Mesh(); b = Mesh()
+    m.box((-110, -70, -60), (110, 70, 0), 'r11_fl_pitd')
+    for k, y in enumerate((-40, 0, 40)):
+        g.tube((-100, y, 15 + 8 * k), (100, y + 10, 40 + 8 * k), 9, 'r11_fl_pitg', n=8)
+    g.box((-20, -60, 0), (20, 60, 25), 'r11_fl_pitg')
+    b.tube((-70, -55, 30), (-70, 55, 30), 24, 'r11_fl_pitb', n=10)
+    b.tube((60, -50, 25), (60, 50, 25), 18, 'r11_fl_pitb', n=10)
+    g.shade('r11_fl_pitg', light=(0.3, 0.6, 0.75)); b.shade('r11_fl_pitb', light=(0.3, 0.6, 0.75))
+    m.add(g); m.add(b)
     return m
 
 
@@ -211,16 +244,22 @@ def turret(s=1.0):
 
 
 def pedestal():
-    """cube pedestal under the tube: grey cylinder, orange petals around its top (z = 0 at the top)"""
+    """cube pedestal under the tube (round 4, film 3044-3054: a round orange platform of eight segments with light gaps
+    and a light rim, r 112, on a dark grey column r 48; z = 0 at the platform top)"""
     m = Mesh()
-    m.lathe([(-1330, 26), (0, 26)], 'r11_fl_lgrey', n=16, axis='z')
+    m.lathe([(-1330, 48), (-6, 48)], 'r11_fl_lgrey', n=16, axis='z')
     m.shade('r11_fl_lgrey', light=(0.5, 0.3, 0.6))
     p = Mesh()
     for k in range(8):
-        a = 360.0 * (k + 0.5) / 8
-        p.add(Mesh().box((28, -40, -28), (110, 40, -25), 'r11_fl_lorange'), R=rot_z(a))
+        a0 = math.radians(45.0 * k + 1.5); a1 = math.radians(45.0 * (k + 1) - 1.5)
+        pts = [(18 * math.cos(a0), 18 * math.sin(a0), 0.0)] + [(104 * math.cos(a0 + (a1 - a0) * j / 4), 104 * math.sin(a0 + (a1 - a0) * j / 4), 0.0) for j in range(5)] + [(18 * math.cos(a1), 18 * math.sin(a1), 0.0)]
+        p.poly('r11_fl_lorange', pts)
     p.shade('r11_fl_lorange', light=(0.0, 0.3, 0.95))
     m.add(p)
+    ring_z(m, -0.5, 10.0, 112.0, 'r11_fl_lwhite0', face=+1)              # light under-plate (the gaps and the rim)
+    wall_z(m, -6.0, -0.5, 112.0, 'r11_fl_lwhite0', inward=False)
+    ring_z(m, -6.0, 48.0, 112.0, 'r11_fl_lgrey0', face=-1)
+    ring_z(m, 0.3, 1.0, 18.0, 'r11_fl_lgrey0', face=+1)
     return m
 
 
@@ -252,15 +291,15 @@ def ringstack():
     wall_z(m, 100.0, 470.0, 112.0, 'r11_fl_glass3', inward=False)     # round 3: light glass wall around the inner collars
     for z in np.arange(100.0, 500.0, 80.0):
         r = Mesh()
-        ring_z(r, z + 10, 72.0, 108.0, 'r11_fl_lbrown', face=+1)
-        wall_z(r, z - 10, z + 10, 72.0, 'r11_fl_lbrown', inward=True)
-        r.shade('r11_fl_lbrown', light=(0.4, 0.3, 0.8))
+        ring_z(r, z + 10, 72.0, 108.0, 'r11_fl_lcopper', face=+1)
+        wall_z(r, z - 10, z + 10, 72.0, 'r11_fl_lcopper', inward=True)
+        r.shade('r11_fl_lcopper', light=(0.4, 0.3, 0.8))
         m.add(r)
     t = Mesh()
-    wall_z(t, 470.0, 520.0, 128.0, 'r11_fl_lorange', inward=False)
-    ring_z(t, 520.0, 96.0, 128.0, 'r11_fl_lorange', face=+1)
-    wall_z(t, 470.0, 520.0, 96.0, 'r11_fl_lorange', inward=True)
-    t.shade('r11_fl_lorange', light=(0.4, 0.3, 0.8))
+    wall_z(t, 470.0, 520.0, 128.0, 'r11_fl_lcopper', inward=False)
+    ring_z(t, 520.0, 96.0, 128.0, 'r11_fl_lcopper', face=+1)
+    wall_z(t, 470.0, 520.0, 96.0, 'r11_fl_lcopper', inward=True)
+    t.shade('r11_fl_lcopper', light=(0.4, 0.3, 0.8))
     m.add(t)
     for k in range(4):                                                   # legs
         a = math.radians(45 + 90 * k)
@@ -271,18 +310,21 @@ def ringstack():
 def build():
     materials()
     save(fcollar(), 'r11_fl_fcollar')
-    save(arm(), 'r11_fl_arm')
+    save(arm().transform(scale=1.3), 'r11_fl_arm')   # round 4: film arms larger
     save(arm().transform(scale=1.5), 'r11_fl_arm_l')
     save(arm('r11_fl_armg').transform(scale=1.3), 'r11_fl_arm_g')
+    save(railing(), 'r11_fl_railing')
+    save(pitmach(), 'r11_fl_pit')
     save(floorarm(), 'r11_fl_floorarm')
     save(mach(), 'r11_fl_mach')
     save(box(), 'r11_fl_box')
     save(box().transform(scale=1.6), 'r11_fl_box_l')
+    save(box().transform(scale=2.6), 'r11_fl_box_xl')
     save(lcollar(), 'r11_fl_lcollar')
     save(lcollar1(), 'r11_fl_lcollar1')
     save(lcollar0(), 'r11_fl_lcollar0')
     save(lplate(), 'r11_fl_lplate')
-    save(cube(), 'r11_fl_cube')
+    save(cube(1.6), 'r11_fl_cube')     # round 4: a 64-unit cube (film 3044-3047: it sits on the pedestal at x 2250)
     save(turret(), 'r11_fl_turret')
     save(pedestal(), 'r11_fl_pedestal')
     save(ringstack(), 'r11_fl_ringstack')

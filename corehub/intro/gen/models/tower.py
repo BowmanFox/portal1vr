@@ -18,6 +18,11 @@ SLEEVE_SPLIT = 0.0        # (a mid-grey front half scored lower at 58.35-58.6 s)
 DARK_SLEEVE = True        # film 1755-1758: the passing collar's inside shows as a wide dark arc
 LWALL_GREY = 54           # film 1770-1870: the left third 48-56 (45 gave 42-45)
 TEX_PANELS = (2, 4)
+# film 1831 (the right wall): sparse, muted brown rust in fine streaks (the old 132/102/86 blotches were too orange)
+RUST_BIG = 0.5
+DIAG_GLASS = 0.0            # (a light glass body, alpha 0.3: rise ssim 0.535 -> 0.461)
+RUST_T = 0.55
+RUST_ORANGE = (112.0, 90.0, 74.0)
 
 
 def sc(v):
@@ -45,9 +50,9 @@ def rust_texture(seed=7):
     for i in range(TEX_PANELS[0]):
         for j in range(TEX_PANELS[1]):
             bias[j * ph:(j + 1) * ph, i * pw:(i + 1) * pw] = rng.normal(0.0, 0.5)
-    r = 0.5 * big + 0.5 * streak + 0.2 * fine + bias
-    rust = np.clip((r - 0.55) / 1.4, 0, 1) ** 1.2
-    dark = np.array([44.0, 43.0, 43.0]); mid = np.array([62.0, 60.0, 59.0]); orange = np.array([132.0, 102.0, 86.0])
+    r = RUST_BIG * big + 0.5 * streak + 0.2 * fine + bias
+    rust = np.clip((r - RUST_T) / 1.4, 0, 1) ** 1.2
+    dark = np.array([44.0, 43.0, 43.0]); mid = np.array([62.0, 60.0, 59.0]); orange = np.array(RUST_ORANGE)
     bn = _blur(rng.standard_normal((n, n)), 3, 14); bn /= bn.std()
     base_t = np.clip(0.5 + 0.3 * bn + 0.2 * fine, 0, 1)
     base = dark[None, None, :] * (1 - base_t[..., None]) + mid[None, None, :] * base_t[..., None]
@@ -96,7 +101,7 @@ def brush_materials():
     M['grey'] = bmat(PFX + '_grey', (sc(88),) * 3)
     M['grey_dim'] = bmat(PFX + '_grey_dim', (sc(45),) * 3)
     M['block'] = bmat(PFX + '_block', (1.05, 1.05, 1.05), base='corehub_intro/%s_concrete' % PFX)
-    M['floor'] = bmat(PFX + '_floor', (sc(26),) * 3)
+    M['floor'] = bmat(PFX + '_floor', (sc(31),) * 3)
     M['ledge'] = bmat(PFX + '_ledge', (sc(94),) * 3)
     M['slab'] = bmat(PFX + '_slab', (sc(64),) * 3)
     M['black'] = bmat(PFX + '_black', (sc(14),) * 3)
@@ -144,7 +149,7 @@ def iris_frame(h, outer, t=6.0):
     return m
 
 
-def collar(R=61.06, n=12, tall=20.0):
+def collar(R=61.06, n=12, tall=20.0, dark=None):
     """tube collar (axis model +Z, face at Z = 0): 12-gon light band 0.86-1.0 R, mid band 0.78-0.86 R, thin dark ring
     0.73-0.78 R, open inside (film 1682 profile; 1749: the opening starts at ~0.73 R), outer side wall"""
     m = Mesh()
@@ -169,7 +174,7 @@ def collar(R=61.06, n=12, tall=20.0):
         poly_ring(z, 0.78 * R, 0.86 * R, PFX + '_col_mid', up)
         poly_ring(z, 0.73 * R, 0.78 * R, PFX + '_col_dark', up)
     sleeve(0.0, tall, R, PFX + '_col_side', True)
-    if DARK_SLEEVE:      # the inside: mid grey at the front, dark behind (film 1753: mid band ~15 px, dark ring ~15-20 px)
+    if (DARK_SLEEVE if dark is None else dark):      # the inside: mid grey at the front, dark behind (film 1753: mid band ~15 px, dark ring ~15-20 px)
         if SLEEVE_SPLIT > 0: sleeve(0.0, tall * SLEEVE_SPLIT, 0.73 * R, PFX + '_col_mid', False)
         sleeve(tall * SLEEVE_SPLIT, tall, 0.73 * R, PFX + '_col_dark', False)
     else: sleeve(0.0, tall, 0.73 * R, PFX + '_col_mid', False)
@@ -228,7 +233,7 @@ def save_tower(P):
     """tower parts at the scene's sizes (dict P)"""
     materials()
     # the column: dark grey with faint rust (film 1664: 72 69 68; 1757: 45-60) -> the concrete texture, darkened
-    mat(PFX + '_colrust', (P.get('col_tint', 0.8),) * 3, base='corehub_intro/%s_concrete' % PFX)
+    mat(PFX + '_colrust', (P.get('col_tint', 0.8),) * 3, base='corehub_intro/%s_%s' % (PFX, P.get('col_base', 'concrete')))
     for k, (z, ro) in enumerate(P['bands']):
         ri, bt = P.get('band_dims', {}).get(k, (P['band_ri'], P['band_t']))
         save(band(ri, ro, bt, rot=P.get('band_rot', {}).get(k, 0.5)), '%s_band%d' % (PFX, k))
@@ -306,6 +311,9 @@ def diag_tube(L, ring_r=46.0, pitch=118.0, rail_sep=30.0):
         m.add(Mesh().lathe([(x - 7, ring_r - 9), (x - 7, ring_r), (x + 7, ring_r), (x + 7, ring_r - 9), (x - 7, ring_r - 9)], PFX + '_dk', n=16, axis='x'))
         x += pitch
     m.shade(PFX + '_dk', light=(-0.5, 0.4, 0.75))
+    if DIAG_GLASS:        # the film's diagonal tubes are light glass between the dark rings (1808-1880: grey 60-75)
+        mat(PFX + '_dglass', (0.62, 0.63, 0.65), alpha=DIAG_GLASS, translucent=True, nocull=True)
+        m.tube((0, 0, 0), (L, 0, 0), ring_r - 10.0, PFX + '_dglass', n=12, caps=False)
     return m
 
 
@@ -364,3 +372,4 @@ def build():
     textures()
     materials()
     save(collar(), PFX + '_collar')
+    save(collar(dark=False), PFX + '_collar_m')      # the first tube's collars (film 1688-1696: mid grey inside)

@@ -13,6 +13,10 @@ model over the film frames.
       (model (-24, 56) .. (-14, -49): the pod's long axis is model Y, front +Y); length 132, width 60, rim 45 (55 at
       the head end), dome to 74; window extents fitted to the film's cyan region within 2-6 px at 17.5-21.5 s.
   slab, foreground pieces, cube, bottles, handsets, chips, cable, housing, door: see their sections below.
+
+Dec 2026 (op_ round): tones refitted to the film's mean over each model's pixels (pod x0.82, slab x1.17 with a
+time tint in scenes/opening.py, rounded slab x0.66, cube x0.72, back bottle x1.3), dome refitted to the film outlines,
+thinner grey cable, and the flash / glass veil sheets (sections at the end).
 """
 import math
 import numpy as np
@@ -61,8 +65,9 @@ def ring3(xy, z, sx=1.0, sy=1.0, dx=0.0, dy=0.0):
 
 # ------------------------------------------------------------------------------------------------ pod
 # pod frame: x lateral, y toward the front (window, dome), z up; origin on the floor under the middle of the body.
+# dome_y 30 -> 14 and dome_ax 21 -> 24 (Dec 2026): fitted to the film outlines at 17.5 / 19.5 / 21.5 s (pod-region edge F 0.52 -> 0.56)
 POD = dict(phi=0.0, front=(-3.5, 72.0), A=66.0, B=30.0, n=3.0, roll=0.0, pitch=0.0, yaw_extra=0.0, lift=0.0,
-           dome_y=30.0, dome_ax=21.0, dome_ay=32.0, dome_az=29.0, rim=45.0, rise=10.0, win_lo=-20.0)
+           dome_y=14.0, dome_ax=24.0, dome_ay=32.0, dome_az=29.0, rim=45.0, rise=10.0, win_lo=-20.0)
 
 
 def pod_frame():
@@ -77,8 +82,8 @@ def pod_frame():
 
 
 def pod_materials():
-    ramp('r11_op_pod_w', (0.92, 0.915, 0.91), (0.17, 0.27, 0.37, 0.47, 0.58, 0.69, 0.81, 0.94))
-    ramp('r11_op_pod_in', (0.80, 0.80, 0.80), (0.35, 0.55, 0.75, 1.0))
+    ramp('r11_op_pod_w', (0.76, 0.755, 0.75), (0.17, 0.27, 0.37, 0.47, 0.58, 0.69, 0.81, 0.94))
+    ramp('r11_op_pod_in', (0.60, 0.60, 0.60), (0.35, 0.55, 0.75, 1.0))
     mat('r11_op_pod_base', (0.27, 0.27, 0.27))
     mat('r11_op_pod_base_d', (0.17, 0.17, 0.17))
     mat('r11_op_pod_seam', (0.10, 0.10, 0.10))
@@ -216,14 +221,14 @@ SLAB = dict(x0=49.0, y=127.0, L=240.0, T=12.0,
 
 
 def slab_materials():
-    ramp('r11_op_slab_f', (0.60, 0.59, 0.57), (0.55, 0.70, 0.85, 1.0))          # smooth front / back faces (film 130-160)
-    mat('r11_op_slab_hi', (0.76, 0.76, 0.75))                                     # light streaks on the face
-    mat('r11_op_slab_top', (0.55, 0.53, 0.51), base='concrete/concretewall001c')   # broken top: rough concrete
-    mat('r11_op_slab_end', (0.30, 0.29, 0.28), base='concrete/concretewall001c')
+    ramp('r11_op_slab_f', (0.70, 0.69, 0.67), (0.55, 0.70, 0.85, 1.0))          # smooth front / back faces (film 130-160)
+    mat('r11_op_slab_hi', (0.89, 0.89, 0.88))                                     # light streaks on the face
+    mat('r11_op_slab_top', (0.64, 0.62, 0.60), base='concrete/concretewall001c')   # broken top: rough concrete
+    mat('r11_op_slab_end', (0.35, 0.34, 0.33), base='concrete/concretewall001c')
     ramp('r11_op_beam', (0.48, 0.48, 0.47), (0.30, 0.45, 0.70, 1.0))
     ramp('r11_op_beam_d', (0.40, 0.40, 0.40), (0.40, 0.58, 0.78, 1.0))
     mat('r11_op_beam_end', (0.50, 0.49, 0.47), base='concrete/concretewall001c')
-    ramp('r11_op_rslab', (0.80, 0.80, 0.79), (0.45, 0.62, 0.80, 1.0))
+    ramp('r11_op_rslab', (0.53, 0.53, 0.52), (0.45, 0.62, 0.80, 1.0))
     mat('r11_op_rod', (0.25, 0.25, 0.25))
 
 
@@ -335,10 +340,10 @@ def opening_cube():
 
 
 def cube_materials():
-    ramp('r11_op_cube_c', (0.80, 0.80, 0.79), (0.55, 0.70, 0.85, 1.0))
-    ramp('r11_op_cube_b', (0.52, 0.52, 0.52), (0.50, 0.68, 0.84, 1.0))
-    ramp('r11_op_cube_d', (0.30, 0.30, 0.305), (0.45, 0.65, 0.82, 1.0))
-    ramp('r11_op_cube_p', (0.86, 0.86, 0.85), (0.60, 0.74, 0.88, 1.0))
+    ramp('r11_op_cube_c', (0.58, 0.58, 0.57), (0.55, 0.70, 0.85, 1.0))
+    ramp('r11_op_cube_b', (0.37, 0.37, 0.37), (0.50, 0.68, 0.84, 1.0))
+    ramp('r11_op_cube_d', (0.22, 0.22, 0.22), (0.45, 0.65, 0.82, 1.0))
+    ramp('r11_op_cube_p', (0.62, 0.62, 0.61), (0.60, 0.74, 0.88, 1.0))
     mat('r11_op_cube_ring', (0.30, 0.30, 0.31))
 
 
@@ -347,13 +352,13 @@ def cube_materials():
 #   front bottle (white, cap toward the camera) radius 11.5, 43 long; back bottle (grey ribbed tin) radius 12.6, 36 long
 def bottle_materials():
     ramp('r11_op_btl_w', (0.86, 0.86, 0.85), (0.30, 0.45, 0.62, 0.80, 1.0))
-    ramp('r11_op_btl_g', (0.52, 0.52, 0.51), (0.35, 0.50, 0.66, 0.82, 1.0))
-    mat('r11_op_btl_rib', (0.30, 0.30, 0.30))
+    ramp('r11_op_btl_g', (0.68, 0.68, 0.66), (0.35, 0.50, 0.66, 0.82, 1.0))
+    mat('r11_op_btl_rib', (0.39, 0.39, 0.39))
     mat('r11_op_btl_cap', (0.18, 0.18, 0.18))
     mat('r11_op_black', (0.035, 0.035, 0.035))
     ramp('r11_op_blk', (0.22, 0.22, 0.22), (0.25, 0.45, 0.7, 1.0))
     ramp('r11_op_chip', (0.32, 0.31, 0.30), (0.25, 0.45, 0.7, 1.0))
-    mat('r11_op_wire', (0.10, 0.10, 0.10))
+    mat('r11_op_wire', (0.27, 0.27, 0.27))
 
 
 def bottle_front():
@@ -425,7 +430,7 @@ def wire():
     """the cable that hangs from the ceiling over the pod (5-6.8 s): from the ceiling at world (-12765.9, -211, 269) to
     (-12840.9, -160.5, 150) (on the camera ray of the film's line at 6 s), relative to its map origin"""
     m = Mesh()
-    m.tube((25.5, -9.6, 79.6), (-49.5, 40.9, -39.4), 0.55, 'r11_op_wire', n=5)
+    m.tube((25.5, -9.6, 79.6), (-49.5, 40.9, -39.4), 0.28, 'r11_op_wire', n=5)      # film: a thin grey line (1 px)
     return m
 
 
@@ -439,6 +444,70 @@ def build_small():
     save(chip(2.0, 2), 'p9_joined_early_chip_1_v3')
     save(chip(3.8, 3), 'p9_joined_early_chip_2_v3')
     save(wire(), 'p9_joined_early_wire_v2')
+    veil_materials()
+    save(flash_veil(-1), 'r11_op_veil_l')
+    save(flash_veil(+1), 'r11_op_veil_r')
+    save(south_veil(), 'r11_op_southveil')
+    save(south_veil(NORTH_VEIL_ORIGIN, 'r11_op_nveil'), 'r11_op_nveil')
+    save(east_veil(), 'r11_op_eveil')
+
+
+# ------------------------------------------------------------------------------------------------ the ceiling lights' flash (6.85-7.85 s)
+# The film's lights come on in a vertical band that opens, narrows and spreads over the whole picture (measured per film
+# frame: columns brighter than half-way from the frame before to the frame after). The camera does not move then
+# (eye FLASH_EYE, angles FLASH_ANG), so two dark translucent sheets just in front of it, slid sideways by the director,
+# keep the picture outside the band at the dim level of before (the 0.64 gamma factor of the base director's fade 92).
+# This replaces the old env_screenoverlay r10_flicker_ov, which the preview cannot draw.
+FLASH_EYE = (-12825.166, -191.1037, 78.3193)
+FLASH_ANG = (-88.7814, 173.7561, -34.8236)
+FLASH_D = 16.0                          # distance of the sheets in front of the eye
+FLASH_TH = math.tan(math.radians(30.0)) * 1.2      # half width of the 16:10 picture at distance 1 (fov 60 at 4:3)
+
+
+def flash_basis():
+    from lib.mesh import angle_matrix
+    m = angle_matrix(*FLASH_ANG)
+    return m[:, 0], -m[:, 1], m[:, 2]           # forward, right, up
+
+
+def veil_materials():
+    mat('r11_op_veil', (0.0, 0.0, 0.0), alpha=0.626, translucent=True, nocull=True)
+    mat('r11_op_sveil', (0.0, 0.0, 0.0), alpha=0.68, translucent=True, nocull=True)
+    mat('r11_op_nveil', (0.0, 0.0, 0.0), alpha=0.62, translucent=True, nocull=True)
+    mat('r11_op_eveil', (0.0, 0.0, 0.0), alpha=0.43, translucent=True, nocull=True)
+
+
+def flash_veil(side):
+    """sheet in the plane FLASH_D in front of the eye; its inner edge at the model origin, reaching outward (side -1: to the
+    picture's left, +1: right) past the picture's edge"""
+    f, r, u = flash_basis()
+    W = 2.0 * FLASH_TH * FLASH_D + 6.0; H = FLASH_TH * 0.625 * FLASH_D + 6.0
+    a, b = (0.0, W) if side > 0 else (-W, 0.0)
+    m = Mesh()
+    m.quad('r11_op_veil', r * a - u * H, r * b - u * H, r * b + u * H, r * a + u * H)
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ lower south glass from inside (18.2-21.7 s)
+# Seen from the north at 18.5-21.7 s the lower south glass (z 8-158) is nearly black in the film (45-56; preview 83), while
+# from below at 5-9 s it matches: a dark sheet just inside it, shown only from 18.2 s (scenes/opening.py).
+SOUTH_VEIL_ORIGIN = (-13128.0, -236.0, 83.0)
+NORTH_VEIL_ORIGIN = (-13128.0, 174.5, 83.0)
+EAST_VEIL_ORIGIN = (-12785.0, -30.5, 83.0)         # over the lower east glass at 14.2-14.85 s
+
+
+def east_veil():
+    m = Mesh(); ox, oy, oz = EAST_VEIL_ORIGIN
+    y0, y1, z0, z1 = -239.0 - oy, 178.0 - oy, 8.0 - oz, 158.0 - oz
+    m.quad('r11_op_eveil', (0, y0, z0), (0, y1, z0), (0, y1, z1), (0, y0, z1))
+    return m       # the same over the lower north glass from 16.4 s (scenes/opening.py)
+
+
+def south_veil(origin=SOUTH_VEIL_ORIGIN, material='r11_op_sveil'):
+    m = Mesh(); ox, oy, oz = origin
+    x0, x1, z0, z1 = -13475.0 - ox, -12783.0 - ox, 8.0 - oz, 158.0 - oz
+    m.quad(material, (x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1))
+    return m
 
 
 # ------------------------------------------------------------------------------------------------ ceiling housing (10-11.3 s)

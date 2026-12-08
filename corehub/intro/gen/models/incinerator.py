@@ -36,6 +36,9 @@ def materials():
     mat('r11_ic_black', (0.02, 0.02, 0.02))
     mat('r11_ic_orange', (0.53, 0.215, 0.115))
     mat('r11_ic_orange_hi', (0.60, 0.25, 0.12))
+    for g in range(6):
+        f = 0.96 + BOWL_G * g / 5.0
+        mat('r11_ic_orange_g%d' % g, (min(1.0, 0.53 * f), 0.215 * f, 0.115 * f))
     mat('r11_ic_orange_lo', (0.40, 0.17, 0.10))
     # funnel bands top .. bottom: the film's radial luminance from inside the funnel (115.1: 108 at the centre, 84 at r 100,
     # 68 at r 200, 52 at r 300 px) on the camera's sight lines to the bands (older ramp was 10-20 levels brighter)
@@ -52,6 +55,11 @@ def materials():
     mat('r11_ic_tband', (0.30, 0.29, 0.29))
     mat('r11_ic_tlight', (0.37, 0.37, 0.37))
     mat('r11_ic_rimout', (0.26, 0.25, 0.25))
+    mat('r11_ic_haze', (HAZE_V, HAZE_V * 0.96, HAZE_V * 0.96), alpha=HAZE_A, translucent=True, nocull=True)
+    mat('r11_ic_fc_light2', (0.42, 0.42, 0.42))
+    mat('r11_ic_iframe', (0.44, 0.44, 0.44))
+    mat('r11_ic_tveil2', (0.36, 0.36, 0.36), alpha=0.45, translucent=True, nocull=True)
+    mat('r11_ic_tveil', (TC_V, TC_V, TC_V), alpha=TC_A, translucent=True, nocull=True)
     mat('r11_ic_pipe', (0.13, 0.12, 0.12))
     mat('r11_ic_darkwall', (0.13, 0.12, 0.12))         # the shaft's dark rim wall (film 3342-3350: 30-40)
     ramp('r11_ic_headmat', (0.93, 0.87, 0.62), (0.6, 0.72, 0.86, 1.0))
@@ -149,6 +157,38 @@ def tcollar(R=61.06, n=12, sleeve=True, light='r11_ic_lightgrey'):
     return m
 
 
+def tcollar_open(ro=53.0, n=12):
+    """collar of the final tube as the film shows it (117.4-118.3): open inside (the rust wall shows through), a dark band
+    ro..1.13 ro, a pale band 1.13..1.75 ro through which the wall shows faintly (film 117.55: wall 55, band 95)"""
+    m = Mesh()
+    I.ring_x(m, 0.0, ro, 1.13 * ro, 'r11_ic_fc_dark', n=n)
+    I.ring_x(m, 0.0, 1.13 * ro, 1.75 * ro, 'r11_ic_tveil', n=n)
+    I.wall_x(m, 0.0, ro, 0.25 * ro, ro, 'r11_ic_tband', n=n, inward=True)
+    return m
+
+
+def tcollar_first2(R=82.0, n=12):
+    """collar of the first tube from the film's radial profile at 110.65 (camera 242 before it): open inside 0.69 R (the
+    rim and the iris show through), dark band 0.69-0.74 R (film 41), light band 0.77-1.04 R (film 90-114), a faint pale
+    veil 1.04-1.28 R (film 72 over the wall's 60)"""
+    m = Mesh()
+    I.ring_x(m, 0.0, 0.69 * R, 0.765 * R, 'r11_ic_fc_dark', n=n)
+    I.ring_x(m, 0.0, 0.765 * R, 1.04 * R, 'r11_ic_fc_light2', n=n)
+    I.ring_x(m, 0.0, 1.04 * R, 1.28 * R, 'r11_ic_tveil2', n=n)
+    I.wall_x(m, 0.0, 0.69 * R, 0.15 * R, 0.69 * R, 'r11_ic_fc_dark', n=n, inward=True)
+    return m
+
+
+def iris_frame(r0=60.0, r1=87.0, depth=6.0, n=24):
+    """light grey frame round the first iris (film 110.65: grey ~110 at 57-80 units round the white disc; 111.15 the
+    open iris shows a light grey ring, not the dark blue-grey of the shared irisf_ring)"""
+    m = Mesh()
+    I.ring_x(m, 0.0, r0, r0 + 3.0, 'r11_ic_darkgrey', n=n)
+    I.ring_x(m, 0.0, r0 + 3.0, r1, 'r11_ic_iframe', n=n)
+    I.wall_x(m, 0.0, r0, depth, r0, 'r11_ic_midgrey', n=n, inward=True)
+    return m
+
+
 def tcollar_first(R=82.0, n=12):
     """collar of the first tube, from the film's radial profile at 110.75 (camera 125 before the collar at x 1216):
     light band 0.69-1.0 R (grey 85), dark ring 0.56-0.69 R (30), grey 0.43-0.56 R (50), lit sleeve 0.43 R deep 0.4 R"""
@@ -184,15 +224,33 @@ def funnel(r_top, r_bot, h):
     return m
 
 
+BOWL_G = float(os.environ.get('IC_BOWLG', 0.0))     # (a brightening toward the funnel, 0.31, scored lower: edge -0.03)
+
+
+def bowl_graded(z0, r0, z1, r1, S1, steps=8):
+    """the bowl's lowest segment (round the funnel mouth) in rings that brighten toward the funnel (film 114.15-114.4:
+    luminance 89-92 next to the funnel's rim, 67-70 at 1.7 S1 from the axis: the glow from below)"""
+    m = Mesh()
+    for k in range(steps):
+        a, b = k / steps, (k + 1) / steps
+        za, ra = z0 + (z1 - z0) * a, r0 + (r1 - r0) * a; zb, rb = z0 + (z1 - z0) * b, r0 + (r1 - r0) * b
+        rm = 0.5 * (ra + rb) / S1
+        g = min(5, int(round(5 * min(1.0, max(0.0, (1.7 - rm) / 0.8)))))
+        lathe_z(m, [(za, ra), (zb, rb)], 'r11_ic_orange_g%d' % g, n=24)
+    return m
+
+
 def bowl(prof):
     m = Mesh(); lathe_z(m, prof, 'r11_ic_orange', n=24); return m
 
 
-def rim(r0=64.0, r1=170.0):
+def rim(r0=64.0, r1=170.0):  # r0 is replaced by RIM_R0
     """12-sided frame round the opening in the rust wall, facing -X (film 110.75 / 110.85 radial profiles: dark ring
     R 88-109 (~28), light band 109-126 (~85), grey outside (~66))"""
     m = Mesh()
-    I.ring_x(m, 0.0, r0, 88.0, 'r11_ic_darkgrey', n=12)
+    # (film 110.9: inside the dark ring the rust wall shows directly: the opening is R 88, no grey band 64-88)
+    r0 = RIM_R0
+    if r0 < 88.0: I.ring_x(m, 0.0, r0, 88.0, 'r11_ic_darkgrey', n=12)
     I.ring_x(m, 0.0, 88.0, 109.0, 'r11_ic_fc_dark', n=12)
     I.ring_x(m, 0.0, 109.0, 126.0, 'r11_ic_fc_light', n=12)
     I.ring_x(m, 0.0, 126.0, r1, 'r11_ic_rimout', n=12)
@@ -236,6 +294,8 @@ def rust_texture(n=512, seed=7):
     for b in bx[1:-1]: img[:, max(0, b - 2):b + 1] *= 0.55
     for b in by[1:-1]: img[max(0, b - 2):b + 1, :] *= 0.55
     img += rng.normal(0, 2.0, img.shape)
+    if RUST_C != 1.0:          # the film's walls have more contrast (110.4: luminance 10/50/90 % = 32 / 52 / 72 against 41 / 52 / 56)
+        mu = img.mean(axis=(0, 1), keepdims=True); img = mu + (img - mu) * RUST_C
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
@@ -248,6 +308,15 @@ T_TOP, T_BOT, T_W, T_D = 18.5, -23.5, 8.2, 7.6
 TURRET_K = 1.0          # falling turret: fitted to the film's picture at the shaft's scale (S1)
 TURRET_K_TOP = 2.5
 CUBE_S = 38.0
+HAZE_A = float(os.environ.get('IC_HAZEA', 0.45)); HAZE_V = float(os.environ.get('IC_HAZEV', 0.33))
+FC_OPEN = int(os.environ.get('IC_FCOPEN', 1))
+ODK_TEX = int(os.environ.get('IC_ODK', 0)); ODK_RGB = tuple(float(x) for x in os.environ.get('IC_ODKRGB', '90,52,40').split(','))
+XI_K = float(os.environ.get('IC_XIK', 1.0))
+RUST_C = float(os.environ.get('IC_RUSTC', 1.3))
+RIM_R0 = float(os.environ.get('IC_RIMR0', 88.0))
+TC_RO = float(os.environ.get('IC_TCRO', 42.0))
+TC_A = float(os.environ.get('IC_TCA', 0.65))
+TC_V = float(os.environ.get('IC_TCV', 0.42))
 HEAD_K = float(os.environ.get('IC_HEADK', 1.3))
 RUST_TEX = int(os.environ.get('IC_RUST', 1))      # (the higher-contrast rust_texture2 scored lower: 110.25-111.0 ssim 0.49 vs 0.52)
 
@@ -411,12 +480,28 @@ def rust_texture2(n=1024, seed=11, panels=3):
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
+def odk_texture(n=512, seed=5):
+    """the exit iris's wall (film 116.8-117.15: dark brown-red (77 46 36) with soft horizontal smudges, darker and
+    browner than the bowl): own noise, tileable"""
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(seed)
+    def nz(sy, sx):
+        a = gaussian_filter(rng.standard_normal((n, n)), (sy, sx), mode='wrap'); return a / a.std()
+    w = 0.6 * nz(4.0, 40.0) + 0.4 * nz(12.0, 25.0) + 0.25 * nz(1.5, 6.0)
+    base = np.array(ODK_RGB)[None, None, :]
+    img = base * (1.0 + 0.16 * w[..., None]) + np.array([6.0, 2.0, 0.0]) * w[..., None]
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
 def brush_materials():
     from lib.gen import write_texture
     write_texture('corehub_intro/r11_ic_rust_tex', rust_texture2() if RUST_TEX == 2 else rust_texture())
     mat('r11_ic_rust', (1, 1, 1), base='corehub_intro/r11_ic_rust_tex', folder='corehub_intro', model=False)
     mat('r11_ic_orange', (0.53, 0.215, 0.115), folder='corehub_intro', model=False)
-    mat('r11_ic_orange_dk', (0.42, 0.18, 0.11), folder='corehub_intro', model=False)
+    if ODK_TEX:
+        write_texture('corehub_intro/r11_ic_odk_tex', odk_texture())
+        mat('r11_ic_orange_dk', (1, 1, 1), base='corehub_intro/r11_ic_odk_tex', folder='corehub_intro', model=False)
+    else: mat('r11_ic_orange_dk', tuple(c / 255.0 for c in ODK_RGB), folder='corehub_intro', model=False)
     mat('r11_ic_dark', (0.09, 0.085, 0.085), folder='corehub_intro', model=False)
 
 
@@ -425,11 +510,13 @@ def build():
     # the shaft irises lie flat: axis +Z, petal in the +X+Y quadrant, decorated side up (seen by the descending camera).
     save(I.quarter().transform(scale=PETAL_SCALE).transform(R=rot_y(90)), 'p9_end_shaft_iris_quarter')
     save(ring_frame(), 'ending_iris_frame')
-    save(ring_frame(58.0, 70.0, 6.0), 'r11_ic_frame_s')        # light ring round the closed first iris (film 110.9)
+    save(iris_frame() if FC_OPEN else ring_frame(58.0, 70.0, 6.0), 'r11_ic_frame_s')        # light ring round the closed first iris (film 110.9)
     save(collar(61.0), 'r11_ic_collar')
     save(ringdark(100.0), 'r11_ic_ringdark')
     save(I.quarter().transform(scale=PETAL_SCALE), 'r11_ic_petal')
-    save(I.quarter().transform(scale=56.0 / I.PETAL_R), 'r11_ic_petal_s')
+    save(I.quarter().transform(scale=PETAL_SCALE * XI_K), 'r11_ic_petal_x')      # exit iris (film 116.8-117.05: 1.2 x the old one)
+    save(ring_frame(66.0 * XI_K, 78.0 * XI_K, 10.0), 'r11_ic_frame_x')
+    save(I.quarter().transform(scale=(62.0 if FC_OPEN else 56.0) / I.PETAL_R), 'r11_ic_petal_s')     # (film: the closed disc 60 at x 1938)
     save(Mesh().sphere((0, 0, 0), 22.0, 'r11_ic_glowmat', n=14, m=9), 'r11_ic_glow')
     save(cone(470.0, 1.5, 9.0, 'r11_ic_yellow_faint'), 'r11_ic_longcone')       # final scanners' long cones (115.3-116.65)
     save(cone(45.0, 3.0, 15.0, 'r11_ic_yellow_faint'), 'r11_ic_scancone')
@@ -438,7 +525,8 @@ def build():
     save(disc(), 'r11_ic_disc')
     save(rim(), 'r11_ic_rim')
     save(tcollar(73.0, light='r11_ic_tlight'), 'r11_ic_tcollar')          # final tube (Hough: light band about 66, grey ~90)
-    save(tcollar_first(82.0), 'r11_ic_tcollar_b')        # first tube
+    save(tcollar_first2(82.0) if FC_OPEN else tcollar_first(82.0), 'r11_ic_tcollar_b')
+    save(tcollar_open(TC_RO), 'r11_ic_tcollar_o')        # first tube
     mo = Mesh(); I.ring_x(mo, 0.0, 75.0, 92.0, 'r11_ic_tlight', n=12); I.ring_x(mo, 0.0, 60.0, 75.0, 'r11_ic_tband', n=12)
     save(mo, 'r11_ic_tcollar_m')        # the black mouth at the end of the final tube (light band about 72-90)
     save(turret(TURRET_K, light=(0.6, 0.4, 0.7)), 'r11_ic_turret')     # the falling turret, seen from its back (film 3338-3420)

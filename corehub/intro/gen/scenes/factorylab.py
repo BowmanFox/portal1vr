@@ -132,7 +132,7 @@ def build_factory(v, d):
     cam = camera_of(J['moments'], o)
     d.override_camera(cam, fov=60.0)
     det = v.create_ent(classname='func_detail')
-    ceil = bmat('r11_fl_fceil', (0.26, 0.15, 0.07))
+    ceil = bmat('r11_fl_fceil', (0.23, 0.17, 0.10))     # round 4: greyer (film 97 / 99.25: 36 32 25 .. 38 23 11)
     beam = bmat('r11_fl_fbeam', (0.05, 0.04, 0.03))
     wall = bmat('r11_fl_fwall', (0.19, 0.11, 0.055))
     side = bmat('r11_fl_fside', (0.06, 0.05, 0.04))
@@ -146,14 +146,17 @@ def build_factory(v, d):
     post = bmat('r11_fl_fpost', (0.75, 0.75, 0.74))
     X0, X1 = -900.0, 3300.0
     box(v, det, o, (X0, -1000, 150), (X1, 420, 182), ceil)              # ceiling (lit brown panels)
-    fwt = tmat('r11_fl_fwall_tx', 'bands', (58, 34, 17))
-    tbox(v, det, o, (X0, -740, -320), (X1, -700, 150), fwt)             # far wall (-y): banded brown
+    fwt = tmat('r11_fl_fwall_tx', 'bands', (42, 26, 12))                # round 4: film 35 22 10 (was 53 32 14)
+    tbox(v, det, o, (X0, -740, -5), (X1, -700, 150), fwt)               # far wall (-y): banded brown above the pit
+    tbox(v, det, o, (X0, -740, -320), (X1, -700, -5), tmat('r11_fl_fpitw_tx', 'bands', (30, 26, 20)))   # darker below (film 98.25)
     lwall = bmat('r11_fl_flwall', (0.31, 0.29, 0.27))
-    lwt = tmat('r11_fl_flwall_tx', 'tiles', (106, 101, 95), (70, 66, 62), 64, 128, 0.08)
+    lwt = tmat('r11_fl_flwall_tx', 'tiles', (70, 66, 62), (46, 43, 40), 64, 128, 0.08)   # round 4: film 77 73 70 (was 124)
     tbox(v, det, o, (X0, 350, -320), (X1, 380, 150), lwt)               # left wall (+y): grey panels
     box(v, det, o, (X0, 110, 128), (X1, 350, 150), bmat('r11_fl_fmach', (0.33, 0.31, 0.29)))   # grey machinery over +y
-    box(v, det, o, (X0, 300, -60), (X1, 350, -45), grey)                # conveyor shelf along the left wall
-    box(v, det, o, (X0, 343, 40), (X1, 350, 52), light)                 # light strip on the left wall
+    box(v, det, o, (X0, 300, -60), (900, 350, -45), grey)               # conveyor shelf along the left wall (near part)
+    box(v, det, o, (900, 260, -165), (X1, 330, -150), grey)             # round 4: lower conveyor (film 98.75-99.5 cartons)
+    box(v, det, o, (900, 255, -178), (X1, 262, -171), light)            # its white rail
+    box(v, det, o, (X0, 282, 132), (X1, 290, 144), light)               # light strip (round 4: film line z / y = 0.5)
     box(v, det, o, (X0, -1000, -232), (X1, 420, -200), flo)             # floor
     box(v, det, o, (X0, -130, -125), (X1, 130, -110), side)             # conveyor under the tube: belts, beige middle
     box(v, det, o, (X0, -110, -110), (X1, -28, -108), belt)
@@ -165,9 +168,10 @@ def build_factory(v, d):
         box(v, det, o, (x, -700, 128), (x + 18, 350, 150), beam)
     for y in (-520, -300, -120, 120):                                    # long beams
         box(v, det, o, (X0, y - 10, 110), (X1, y + 10, 130), beam)
-    for z in (-60, -25):                                                 # railing along the -y conveyor
-        box(v, det, o, (X0, -382, z - 2), (X1, -378, z + 2), side)
-    # (round 3: the railing posts, 35 brushes, were dropped to keep the scene within its brush budget)
+    # railing along the -y side (round 4: a model with its orange posts; film 98.25-99.5) and the pit machinery beyond it
+    E.add_prop(v, MDL % 'r11_fl_railing', o + (X0, -380, 0), (0, 0, 0), cls='prop_static')
+    for k, x in enumerate(np.arange(-700.0, X1, 260.0)):
+        E.add_prop(v, MDL % 'r11_fl_pit', o + (x, -520 - 60 * (k % 2), -150), (0, 15 * (k % 3) - 15, 0), cls='prop_static')
     for x in np.arange(-700.0, X1, 230.0):                              # hanging arms
         for y in (-430, -610):
             E.add_prop(v, MDL % 'r11_fl_arm', o + (x + (y == -610) * 110, y, 150), (0, 90, 0), cls='prop_static')
@@ -177,8 +181,10 @@ def build_factory(v, d):
         E.add_prop(v, MDL % 'r11_fl_mach', o + (x, 118 + 20 * (k % 2), 150), (0, 90 * (k % 2), 0), cls='prop_static')
     for x in np.arange(-650.0, X1, 180.0):                              # arms on the conveyor (-y)
         E.add_prop(v, MDL % 'r11_fl_floorarm', o + (x, -260, -110), (0, 20, 0), cls='prop_static')
-    for x in np.arange(-800.0, X1, 80.0):                               # cartons on the left conveyor
+    for x in np.arange(-800.0, 900.0, 80.0):                            # cartons on the left conveyor
         E.add_prop(v, MDL % 'r11_fl_box_l', o + (x, 325, -45), (0, 0, 0), cls='prop_static')
+    for x in np.arange(960.0, X1, 75.0):                                # round 4: big cartons lower (film 98.75-99.5)
+        E.add_prop(v, MDL % 'r11_fl_box_xl', o + (x, 295, -150), (0, 0, 0), cls='prop_static')
     rails_x(v, det, o, X0, X1)
     for x in (100.0, 715.0, 1460.0, 2240.0, -700.0):
         E.add_prop(v, MDL % 'r11_fl_fcollar', o + (x, 0, 0), tube.axis_angles((1, 0, 0)), cls='prop_static')
@@ -205,7 +211,7 @@ def rails_path(v, P, o, name, rho=34.0, w=1.8, step=8.0):
     E.add_prop(v, MDL % name, np.asarray(o, dtype=float) + P[0], (0, 0, 0), cls='prop_static')
 
 
-def tube_body(v, P, o, name, R=66.0, n=16, material='r11_fl_glass1'):
+def tube_body(v, P, o, name, R=66.0, n=16, material='r11_fl_glass1', inward=False):
     """glass tube wall (n-gon of radius R, faces outward, translucent: models/factorylab.py r11_fl_glass1) along a
     polyline P (room coords) as model <name>"""
     from lib.gen import save, Mesh
@@ -227,7 +233,7 @@ def tube_body(v, P, o, name, R=66.0, n=16, material='r11_fl_glass1'):
             p10 = Q[i + 1] + R * (math.cos(a0) * U[i + 1] + math.sin(a0) * W[i + 1]); p11 = Q[i + 1] + R * (math.cos(a1) * U[i + 1] + math.sin(a1) * W[i + 1])
             q = [p00, p10, p11, p01]
             c = (p00 + p11) / 2 - (Q[i] + Q[i + 1]) / 2; nrm = np.cross(q[1] - q[0], q[3] - q[0])
-            if nrm @ c < 0: q = q[::-1]
+            if (nrm @ c < 0) != inward: q = q[::-1]
             m.quad(material, *q)
     save(m, name)
     E.add_prop(v, MDL % name, np.asarray(o, dtype=float) + P[0], (0, 0, 0), cls='prop_static')
@@ -342,7 +348,9 @@ def build_lab1(v, d):
             c = np.array([sy, 0.0, sz]) * 34.0 / math.sqrt(2.0)
             box(v, det, o, (x2 + c[0] - 0.9, -4500, c[2] - 0.9), (x2 + c[0] + 0.9, y2, c[2] + 0.9), tube.RAIL_MAT)
     for x in (660.0, 1134.0, 1600.0, 2199.0, 180.0, -300.0):              # dark rings in the first chamber, peach from 2199 on
-        E.add_prop(v, MDL % ('r11_fl_lcollar1' if x > 2000 else ('r11_fl_lcollar' if 600 < x < 700 else 'r11_fl_lcollar0')), o + (x, 0, 0), tube.axis_angles((1, 0, 0)), cls='prop_static')
+        # round 4: dark glass rings from 660 on (film 100.75-101.6: the ring at 2199 is dark, the peach ring seen through
+        # it is the bend's collar), grey ones in the dark tunnel
+        E.add_prop(v, MDL % ('r11_fl_lcollar' if x > 600 else 'r11_fl_lcollar0'), o + (x, 0, 0), tube.axis_angles((1, 0, 0)), cls='prop_static')
     for y in np.arange(-625.0, -3500.0, -470.0):                          # COLMAP: collar point clusters on the second tube (to -3445: film 3144)
         E.add_prop(v, MDL % 'r11_fl_lcollar', o + (x2, y, 0), tube.axis_angles((0, 1, 0)), cls='prop_static')
     Pb = smooth_path(np.array([m[3:6] for m in cm if m[1] <= 3096]) * (1, 1, 0), 3)
@@ -351,13 +359,16 @@ def build_lab1(v, d):
         i = int(np.searchsorted(Sb, sb)); i = min(i, len(Pb) - 2)
         E.add_prop(v, MDL % 'r11_fl_lcollar1', o + Pb[i], tube.axis_angles(Pb[i + 1] - Pb[i]), cls='prop_static')
     # pedestal with the orange petals under the tube at the end of the first straight
-    E.add_prop(v, MDL % 'r11_fl_pedestal', o + (2125.0, 0, -22), (0, 0, 0), cls='prop_static')
+    # round 4: platform r 112 centred at x 2250, top z -45 (film 3034-3052: its far edge, sides and the +y rim seen
+    # beyond the ring, unprojected with the measured camera: out/fl1 notes); the cube is 64 across (not 40), so it is
+    # 1.6x farther than its size said before and stops on the platform's centre
+    E.add_prop(v, MDL % 'r11_fl_pedestal', o + (2250.0, 0, -45), (0, 0, 0), cls='prop_static')
     # the cube ahead of the camera (from its size: x 871 at 3010, 1572 at 3030, 2125 at 3044)
     rows = []
-    for n, x, z in ((2996, 294.0, 0), (3009, 816.0, 0), (3018, 1177.0, 0), (3027, 1492.0, 0), (3036, 1809.0, 0), (3045, 2128.0, 0),
-                    (3047, 2128.0, -45), (3049, 2128.0, -150), (3051, 2128.0, -300)):        # then it drops into the pedestal
+    for n, x, z in ((2996, 470.0, 0), (3009, 992.0, 0), (3018, 1352.0, 0), (3027, 1639.0, 0), (3036, 1929.0, 0), (3045, 2223.0, 0),
+                    (3047, 2250.0, -13), (3049, 2250.0, -120), (3051, 2250.0, -300)):        # then it drops into the pedestal
         rows.append((n * 1001 / 30000.0, o[0] + x, o[1], o[2] + z))
-    E.add_prop(v, MDL % 'r11_fl_cube', o + (294, 0, 0), (0, 0, 0), name='r11_fl_cube1')
+    E.add_prop(v, MDL % 'r11_fl_cube', o + (470, 0, 0), (0, 0, 0), name='r11_fl_cube1')
     # dark enclosure the tube comes out of (2996-3005: black around, brown panels at the top left)
     dk = bmat('r11_fl_ldark', (0.03, 0.03, 0.03)); br = bmat('r11_fl_lbrown', (0.25, 0.17, 0.11))
     box(v, det, o, (-420, -150, 90), (560, 150, 120), dk)

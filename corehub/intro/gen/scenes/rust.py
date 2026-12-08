@@ -444,13 +444,48 @@ LEAD_B = {1134: 2.0e5}                   # (1116: -1e5, a path following the vie
 #   the drop (1124-1133):  z -779, -1301          lower run (1142-1152): x 5879, 6261, 6658
 COLLARS_B = ([((x, 0.0, 0.0), (1.0, 0.0, 0.0)) for x in (94.0, 652.0, 1414.0, 2168.0, 2718.0, 3269.0, 4026.0, 4562.0)] +
              [((4976.9, 0.0, z), (0.0, 0.0, -1.0)) for z in (-779.0, -1301.0)] +
-             [((x, 0.0, -1519.0), (1.0, 0.0, 0.0)) for x in (5879.0, 6261.0, 6658.0)])
+             [((x, 0.0, -1519.0), (1.0, 0.0, 0.0)) for x in (5879.0, 6261.0, 6658.0)] +
+             [((5480.0, 0.0, -1519.0), (1.0, 0.0, 0.0))])
+# round 4: + a collar at the exit of the second bend (film 1140: a near collar passes, its dark rim ~300 px; the export's
+# lower-run collars start at 5879; 5480 continues their ~390 spacing; edge +0.007 over shot B, ssim / tone -0.003)
 DARK_RINGS_B = (1153.8,)                # dark ring in the film there (1154: dark ring around); 1120.5 dropped (37.25: rails only)
+
+
+def retime_view(rd, f0, f1, shift):
+    """the camera's view in frames f0..f1 taken from `shift` frames later (forward / up vectors interpolated between
+    moments, the positions kept): the film's view turns earlier than the measured one in some bends"""
+    if not shift: return rd
+    mo = rd.moments
+    fr = np.array([m[1] + (0.0 if m[2] == 'E' else 0.4995) for m in mo])
+    F = np.array([m[4] for m in mo], dtype=float); U = np.array([m[5] for m in mo], dtype=float)
+    def at(A, q):
+        q = float(np.clip(q, fr[0], fr[-1])); i = int(np.clip(np.searchsorted(fr, q) - 1, 0, len(fr) - 2))
+        w = (q - fr[i]) / max(fr[i + 1] - fr[i], 1e-9); v = A[i] * (1 - w) + A[i + 1] * w
+        return v / np.linalg.norm(v)
+    w0 = 1.5
+    new = []
+    for i, m in enumerate(mo):
+        f = fr[i]
+        if f0 - w0 <= f <= f1 + w0:
+            # full shift inside f0..f1, tapered over w0 frames at both ends
+            g = 1.0 if f0 <= f <= f1 else max(0.0, 1.0 - min(abs(f - f0), abs(f - f1)) / w0)
+            q = f + shift * g
+            m = (m[0], m[1], m[2], m[3], at(F, q), at(U, q))
+        new.append(m)
+    rd.moments = new
+    return rd
+
+
+# round 4: in the second bend (bottom of the drop) the film looks along the lower run earlier than the measured view
+# (38.0 s, frame 1139: the film's horizon of the far wall ~1 deg below the view, the measured view 16 deg down): the
+# view taken one frame ahead there (shot B 36.25-38.75: ssim +0.002 edge +0.009 tone +0.001; 2 and 3 frames lower)
+VIEW_SHIFT_B = [(1132.0, 1142.0, 1.0)]
 
 
 def build_b(v, d):
     rd = Ride('rust_b', origin=ORIGIN_B, unit=UNIT_B)
     clean_ride(rd, flat_end=True, lead=LEAD_B)
+    for f0, f1, sh in VIEW_SHIFT_B: retime_view(rd, f0, f1, sh)
     d.override_camera(rd.camera(), fov=60.0)
     c = Cell(v, rd, ORIGIN_B, UNIT_B, CELL_C1)
     room_b(c)

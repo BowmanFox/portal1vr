@@ -6,6 +6,7 @@ Textures are procedural (numpy), coloured from the film's samples (no video pixe
   floor: dark neutral grey 16-19 (frames 994, 1017), faint tile grid
 Brush materials live in materials/corehub_intro/r11_ru_*.vmt (UnlitGeneric), the models' in models/corehub_intro."""
 import math
+import os
 import numpy as np
 from lib.gen import Mesh, V, mat, ramp, save, write_texture, rot_x, rot_y, rot_z
 
@@ -60,6 +61,40 @@ def rust_texture(seed=11):
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
+def rust_texture2(seed=11):
+    """round 4: crisper panels (film 1063, 1130, 1137: dark grey panels with fine vertical striation, light seams,
+    rust in thin horizontal streaks gathered in a band along the lower part of each panel row)"""
+    rng = np.random.default_rng(seed)
+    n = TEX; pw = n // TEX_PANELS[0]; ph = n // TEX_PANELS[1]
+    vstri = _blur(rng.standard_normal((n, n)), 0.6, 18); vstri /= vstri.std()
+    hstreak = _blur(rng.standard_normal((n, n)), 14, 0.8); hstreak /= hstreak.std()
+    blot = _blur(rng.standard_normal((n, n)), 10, 5); blot /= blot.std()
+    yy = (np.arange(n) % ph) / ph
+    band = np.exp(-((yy - 0.72) / 0.16) ** 2)[:, None] * np.ones((1, n))
+    bias = np.zeros((n, n))
+    for i in range(TEX_PANELS[0]):
+        for j in range(TEX_PANELS[1]):
+            bias[j * ph:(j + 1) * ph, i * pw:(i + 1) * pw] = rng.normal(0.0, 0.35)
+    r = 0.45 * hstreak + 0.45 * blot + 1.3 * band + bias - 0.9
+    rust = np.clip(r / 1.0, 0, 1) ** 1.3
+    base_v = 50.0 + 4.0 * vstri + 6.0 * bias
+    base = np.stack([base_v, base_v * 0.98, base_v * 0.99 + 1], -1)
+    orange = np.array([122.0, 92.0, 70.0])
+    img = base * (1 - rust[..., None]) + orange[None, None, :] * rust[..., None]
+    for i in range(TEX_PANELS[0]):
+        x = i * pw
+        img[:, x % n, :] = img[:, x % n, :] * 0.3 + np.array([96.0, 94.0, 92.0]) * 0.7
+        img[:, (x + 1) % n, :] *= 0.55
+    for j in range(TEX_PANELS[1]):
+        y = j * ph
+        img[y % n, :, :] = img[y % n, :, :] * 0.3 + np.array([96.0, 94.0, 92.0]) * 0.7
+        img[(y + 1) % n, :, :] *= 0.5
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+TEX_STYLE = 'v1'          # v2 (rust_texture2) tried in round 4: ssim +0.002 edge -0.018 over the scene
+
+
 def floor_texture(seed=5, level=17.0):
     """256x256 dark neutral grey tiles (4 x 4 per repeat) with slightly lighter joints"""
     rng = np.random.default_rng(seed)
@@ -77,7 +112,7 @@ def floor_texture(seed=5, level=17.0):
 
 
 def textures():
-    write_texture('corehub_intro/r11_ru_rust', rust_texture())
+    write_texture('corehub_intro/r11_ru_rust', rust_texture2() if TEX_STYLE == 'v2' else rust_texture())
     write_texture('corehub_intro/r11_ru_floortex', floor_texture())
 
 
@@ -109,6 +144,9 @@ def materials():
     mat('r11_ru_col_side', (0.12, 0.12, 0.125), alpha=0.7, translucent=True, nocull=True)      # round 3: dark (near collars show dark rings)
     mat('r11_ru_col_dark', (0.10, 0.10, 0.11), nocull=True)
     mat('r11_ru_col_inner', (0.28, 0.28, 0.29), alpha=0.85, translucent=True, nocull=True)
+    mat('r11_ru_col_seam', (0.30, 0.30, 0.31), alpha=0.85, translucent=True, nocull=True)
+    mat('r11_ru_col_veil', (0.30, 0.30, 0.31), alpha=0.5, translucent=True, nocull=True)
+    mat('r11_ru_col_rim', (0.14, 0.14, 0.145), alpha=0.8, translucent=True, nocull=True)
     mat('r11_ru_glass_edge', (0.80, 0.80, 0.82), alpha=0.6, translucent=True, nocull=True)
 
 
@@ -201,10 +239,13 @@ def clamp(k=1.0, R=46.0, w=10.0):
     return m.transform(scale=k)
 
 
-def collar(k=1.0, R=61.06, n=12, tall=18.0, band='r11_ru_col_band'):
-    """rust-room collar (axis model +Z, the band's face at Z = 0): 12-gon light band 0.80-1.0 R, dark ring
-    0.72-0.80 R, inner band 0.62-0.72 R, translucent sleeve (no opaque outer wall: the film's collars show the room
-    through them when seen at an angle)"""
+import os
+COLLAR_STYLE = 'v1'       # v2-v4 (wide band 0.59-1.0 R, veil, rim) tried in round 4: ssim -0.01, edge -0.06 at the collar samples
+
+
+def collar(k=1.0, R=61.06, n=12, tall=18.0, band='r11_ru_col_band', style=None):
+    """rust-room collar (axis model +Z, the band's face at Z = 0), 12-gon rings"""
+    style = style or COLLAR_STYLE
     m = Mesh()
     def poly_ring(z, r0, r1, mt):
         for i in range(n):
@@ -216,15 +257,26 @@ def collar(k=1.0, R=61.06, n=12, tall=18.0, band='r11_ru_col_band'):
             a0 = 2 * math.pi * (i + 0.5) / n; a1 = 2 * math.pi * (i + 1.5) / n
             m.quad(mt, V(r * math.cos(a0), r * math.sin(a0), z0), V(r * math.cos(a1), r * math.sin(a1), z0),
                    V(r * math.cos(a1), r * math.sin(a1), z1), V(r * math.cos(a0), r * math.sin(a0), z1))
-    # round 3: band 0.76-1.0 R, groove 0.70-0.76, inner band 0.62-0.70 (film E 1067 / 1069 radial profiles: light
-    # band 0.75-1.0 of its outer edge, dark groove, a lighter band 0.67-0.73, the dark inside below 0.65)
-    poly_ring(0.0, 0.76 * R, R, band)
-    poly_ring(0.5, 0.70 * R, 0.76 * R, 'r11_ru_col_dark')
-    poly_ring(0.0, 0.62 * R, 0.70 * R, 'r11_ru_col_inner')
-    sleeve(0.0, tall, R, 'r11_ru_col_side')
-    # no second band at the back (it showed as an extra light ring just before a pass, which the film never shows,
-    # e.g. 1094E); a dark inside wall instead (film 1071E: dark ring inside the band when close)
-    sleeve(0.0, tall, 0.62 * R, 'r11_ru_col_dark')
+    if style == 'v1':
+        poly_ring(0.0, 0.76 * R, R, band)
+        poly_ring(0.5, 0.70 * R, 0.76 * R, 'r11_ru_col_dark')
+        poly_ring(0.0, 0.62 * R, 0.70 * R, 'r11_ru_col_inner')
+        sleeve(0.0, tall, R, 'r11_ru_col_side')
+        sleeve(0.0, tall, 0.62 * R, 'r11_ru_col_dark')
+        return m.transform(scale=k)
+    # v2 (round 4): film radial profiles of near collars seen frontally (HD 1040, 1048, 1041/1049 blends): one wide
+    # light band 0.59-1.0 R with a faint seam at 0.75-0.78 R, a dark groove 0.55-0.59 R, the tube inside; outside the
+    # band a grey veil to ~1.1 R and a dark rim 1.1-1.2 R
+    poly_ring(0.0, 0.78 * R, R, band)
+    poly_ring(0.0, 0.75 * R, 0.78 * R, 'r11_ru_col_seam')
+    poly_ring(0.0, 0.59 * R, 0.75 * R, band)
+    poly_ring(0.3, 0.55 * R, 0.59 * R, 'r11_ru_col_dark')
+    sleeve(0.0, tall, 0.55 * R, 'r11_ru_col_dark')
+    if style in ('v2', 'v4'):
+        poly_ring(0.0, R, 1.1 * R, 'r11_ru_col_veil')
+        poly_ring(0.0, 1.1 * R, 1.2 * R, 'r11_ru_col_rim')
+    if style in ('v3', 'v4'):
+        sleeve(-30.0, 0.0, R, 'r11_ru_col_veil')
     return m.transform(scale=k)
 
 

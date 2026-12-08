@@ -91,7 +91,7 @@ def materials():
     mat('r11_sc_grey', (0.48, 0.48, 0.48))
     mat('r11_sc_target', (0.62, 0.62, 0.62))
     mat('r11_sc_red', (0.85, 0.40, 0.45), alpha=0.30, translucent=True, nocull=True)
-    mat('r11_sc_yellow', (0.95, 0.85, 0.30), alpha=0.55, translucent=True, nocull=True)
+    mat('r11_sc_yellow', (0.95, 0.88, 0.45), alpha=0.30, translucent=True, nocull=True)      # round 4: paler (film 2455 lobes 166 161 93 over rust)
     mat('r11_sc_cyan', (0.40, 0.92, 0.92))
     mat('r11_sc_col_band', (0.56, 0.56, 0.57))
     mat('r11_sc_col_wide', (0.40, 0.40, 0.40))

@@ -34,10 +34,11 @@ Z_CEIL = 970.0              # vault ceiling tiles
 Z_PANEL = 1012.0            # back of the recess (dark panel round the tube hole)
 Z_PETAL = 1004.0
 REC = 185.0                 # recess half-width (3830: 470 px at depth ~364)
-Z_SHUT = 900.0              # shutter plane (its tiles 1.25 x the ceiling's in 3840)
-POD_AT = np.array([8473.0, 13020.0, Z_FLOOR])     # film 3616-3624: pod centre ~20 units to the picture's left; A2: the
+Z_SHUT = 878.0              # shutter plane (its tiles 1.25 x the ceiling's in 3840)
+POD_AT = np.array([8475.0, 13020.0, Z_FLOOR])     # film 3616-3624: pod centre ~20 units to the picture's left; A2: the
                                                   # head cushion's lower edge just above the picture centre
 T0, T1 = 119.20, 132.40
+LAMP_W = np.array([8476.5, 12884.0, 877.5])     # the lamp in the hold (fix_cam2.py: LAMP)
 
 
 def frame_time(n): return n * 1001 / 30000.0
@@ -143,9 +144,12 @@ def squirrel_tracks(tracks, hide, red=()):
     return code
 
 
-# film brightness 3928-3962 (sRGB mean 71 -> 66, 47, 25, 10): black alpha = 255 * (1 - (film/71)^2.2)
-FADE = [(119.20, 255.0), (119.30, 219.0), (119.50, 165.0), (119.70, 10.0), (119.75, 0.0),
-        (131.20, 0.0), (131.33, 38.0), (131.60, 153.0), (131.86, 229.0), (132.13, 252.0), (132.40, 255.0)]
+# film brightness (frame means 3932-3968 against the hold's 70.5, gamma space like the game's fade): 131.30 0.95,
+# 131.50 0.78, 131.70 0.55, 131.90 0.32, 132.10 0.16, 132.30 0.06
+# fade-in: film / unfaded preview means 119.26-119.70 (5.4/65.5, 18.9/59.7, 23.7/46.7, 31.6/47.9, 38.6/43.5, 46.1/48.3)
+FADE = [(119.20, 255.0), (119.255, 234.0), (119.29, 174.0), (119.33, 126.0), (119.50, 87.0), (119.60, 29.0), (119.70, 12.0), (119.76, 0.0),
+        (131.22, 0.0), (131.31, 13.0), (131.41, 31.0), (131.51, 56.0), (131.61, 85.0), (131.71, 115.0), (131.81, 147.0),
+        (131.91, 174.0), (132.01, 197.0), (132.11, 215.0), (132.21, 230.0), (132.31, 240.0), (132.40, 247.0)]
 
 
 Z_A1_END = 874.0                          # A1: end ring (inner R 51, outer 90): 170 / 300 px at 3621 -> 139 below the camera
@@ -164,28 +168,33 @@ def apply(v, d):
 
     # ---- A1 / A2: shaft, tube, floor, the pod
     static('r11_cp_ashaft', 'r11_cp_ashaft', (HUB[0], HUB[1], Z_FLOOR), (0, 0, 0), T0, 123.75)
-    static('r11_cp_atube', 'r11_cp_atube', (HUB[0], HUB[1], Z_A1_END), (0, 0, 0), T0, 121.10)
+    # the camera rides 13.6 above (picture) and 4.5 right of the tube's axis (film 3580: the rails leave the vanishing
+    # point at 24 / 36 deg above and 56 / 63 deg below the horizontal)
+    static('r11_cp_atube', 'r11_cp_atube', (HUB[0] - 13.6, HUB[1] + 4.5, Z_A1_END), (0, 0, 0), T0, 121.10)
     static('r11_cp_pod', 'r11_cp_pod', POD_AT, (0, 0, 0), T0, 123.30)
-    static('r11_cp_crack', 'r11_cp_crack', (HUB[0] - 1.0, HUB[1] + 19.0, cam['Z_A2'] - 7.0), (0, 0, 0), 121.05, 123.45)
+    static('r11_cp_crack', 'r11_cp_crack', (HUB[0] - 0.4, HUB[1] + 19.0, cam['Z_A2'] - 9.0), (0, 0, 0), 121.05, 123.45)     # 9 below the camera (the engine's near plane is 7)
+    # the A2 backdrop (models/capsule.py: a2_backdrop, picture coordinates 9.6 below the camera at 3650, just behind the cracks: the film moves them together)
+    c50 = cam_at(C, frame_time(3650) + 1 / 120.0)[0]
+    static('r11_cp_a2bg', 'r11_cp_a2bg', (c50[0], c50[1], cam['Z_A2'] - 9.6), (0, 0, 0), 121.12, 122.95)     # off when the camera turns (film 3686)
     # ---- A3: the concrete wall
     static('r11_cp_concrete', 'r11_cp_concrete', (HUB[0], HUB[1] + 140.0, Z_FLOOR), (0, 0, 0), 121.30, 124.10)
     # ---- B: ceiling, recess, iris, tube above it, the light curved object
-    static('r11_cp_ceiling', 'r11_cp_ceiling', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 122.90, T1)
-    static('r11_cp_strip', 'r11_cp_strip', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 122.90, 128.20)     # orange light strip: not seen in the hold
+    static('r11_cp_ceiling', 'r11_cp_ceiling', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 122.90, 125.80)
+    static('r11_cp_ceilb', 'r11_cp_ceilb', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 125.80, T1)     # deep recess once the iris is closed
+    static('r11_cp_stripb', 'r11_cp_stripb', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 126.75, 128.20)     # its orange strip: film 3800-3842 (pink before, not seen in the hold)
+    static('r11_cp_strip', 'r11_cp_strip', (HUB[0], HUB[1], Z_CEIL), (0, 0, 0), 122.90, 125.80)     # orange light strip: not seen in the hold
     static('r11_cp_frame', 'r11_cp_frame', (HUB[0], HUB[1], Z_PETAL + 5), (0, 0, 0), 122.90, T1)
     static('r11_cp_frameout', 'r11_cp_frameout', (HUB[0], HUB[1], Z_PETAL + 5), (0, 0, 0), 122.90, 125.80)
     static('r11_cp_btube', 'r11_cp_btube', (HUB[0], HUB[1], Z_PANEL - 1), tube.axis_angles(np.array(cam['D_TUBE'])), 122.90, 125.90)
-    # before the pull-back the object's left edge is measured in the picture (3744-3750: x 600, 3754: 520, 3757-3770:
-    # 470): there the same cylinder is carried with the camera (axis along the picture's up, 132 ahead)
-    # (film: it keeps its place in the picture while the camera turns in the hold, so it is carried all through B)
-    rk2 = [(124.55, 610.0), (125.10, 600.0), (125.22, 540.0), (125.32, 470.0), (125.95, 465.0), (126.45, 560.0),
-           (126.80, 613.0), (127.47, 600.0), (128.13, 540.0), (128.80, 520.0), (129.46, 513.0), (130.30, 535.0),
-           (131.10, 558.0), (T1, 560.0)]
-    kk = []
+    # the shaded object at the right of the picture in B: a card carried with the camera, its left edge (picture row 190)
+    # on the film's track (data/cp_rim_track.json, offline/out/cp1/tools/rim_track.py: measured 3756-3800, then the
+    # lamp's track + 478 px in the hold, where the object, the light band and the lamp move together)
+    rtr = json.load(open(os.path.join(HERE, 'data', 'cp_rim_track.json')))
+    rt = [frame_time(n) + 1 / 120.0 for n, x in rtr]; rx = [x for n, x in rtr]
+    kk = []; D = M.CARD_D; F = 461.88
     for t in np.arange(124.55, T1 + 1e-6, 0.025):
-        p, f, u, r = cam_at(C, t); px = float(np.interp(t, [a for a, b in rk2], [b for a, b in rk2]))
-        X0 = 62.0 + (px - 319.5) * 132.0 / 461.88
-        kk.append((float(t), p + f * 132.0 + r * X0, tube.frame_angles(u, -r)))
+        p, f, u, r = cam_at(C, t); px = float(np.interp(t, rt, rx))
+        kk.append((float(t), p + f * D + r * (px - 319.5) * D / F + u * (199.5 - 190.0) * D / F, tube.frame_angles(u, -r)))
     prop(v, 'r11_cp_rim2', kk[0][1], kk[0][2], 'r11_cp_rim2')
     tracks.append(dict(name='r11_cp_rim2', keys=kk, t_on=124.55))
     ts = np.arange(T0, T1 + 1e-6, 0.05)
@@ -204,9 +213,11 @@ def apply(v, d):
     lam = []
     for n, px, py in LAMP_PX:
         q = unproject_z(C, frame_time(n) + 1 / 120.0, px, py, Z_SHUT); lam.append((frame_time(n) + 1 / 120.0, q))
+    # the hold camera (offline/out/cp1/tools/fix_cam2.py) is built round a fixed lamp: use that point
+    lam = [(t, LAMP_W.copy()) for t, q in lam]
     print('capsule: shutter edge x', [(round(t, 2), round(x)) for t, x in ex])
     print('capsule: lamp', [(round(t, 2), np.round(q[:2]).tolist()) for t, q in lam])
-    SH_L = M.SH_L; y0 = 13110.0 - M.SH_W
+    SH_L = M.SH_L; y0 = 13104.0 - M.SH_W         # trim edge: film band 10 px left of the 13110 placement with the hold camera
     shk = [(t, np.array([x - SH_L, y0, Z_SHUT]), None) for t, x in ex]
     (ta, xa), (tb, xb) = ex[-2], ex[-1]
     xe = xb + (xb - xa) / (tb - ta) * (lam[0][0] - tb) * 0.25          # edge at the lamp's first sample (slowing down)
@@ -244,7 +255,7 @@ def apply(v, d):
     prop(v, 'models/props/radio_reference.mdl', keys[0][1], keys[0][2], 'r11_cp_radio')
     tracks.append(dict(name='r11_cp_radio', keys=keys, t_on=keys[0][0], t_off=keys[-1][0]))
     # ---- red light (B): the ceiling props are tinted (the film's light object at the right is not)
-    red = ['r11_cp_ceiling', 'r11_cp_frame', 'r11_cp_frameout', 'r11_cp_btube', 'r11_cp_shutter', 'r11_cp_lamp'] + ['r11_cp_petal%d' % k for k in range(4)]
+    red = ['r11_cp_ceiling', 'r11_cp_ceilb', 'r11_cp_frame', 'r11_cp_frameout', 'r11_cp_btube', 'r11_cp_shutter', 'r11_cp_lamp'] + ['r11_cp_petal%d' % k for k in range(4)]
     hide = ['intro_pod', 'intro_pod_body', 'intro_pod_crack', 'intro_pod_shell']
     d.append(squirrel_tracks(tracks, hide, red))
     d.hook('CP_Update(t);')

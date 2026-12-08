@@ -92,8 +92,9 @@ def materials():
     # ceiling iris
     mat('r11_cp_petal', (0.55, 0.36, 0.20))
     mat('r11_cp_petal_dk', (0.345, 0.227, 0.086))
-    mat('r11_cp_petal_ring', (0.52, 0.37, 0.24))
+    mat('r11_cp_petal_ring', (0.40, 0.33, 0.26))
     mat('r11_cp_petal_ring_lt', (0.78, 0.70, 0.58))
+    mat('r11_cp_petal_ring_dk', (0.30, 0.20, 0.08))
     mat('r11_cp_strut', (0.22, 0.12, 0.06))
     mat('r11_cp_hub', (0.30, 0.15, 0.07))
     mat('r11_cp_green', (0.25, 0.75, 0.45))
@@ -103,14 +104,16 @@ def materials():
     mat('r11_cp_frame_dk', (0.30, 0.29, 0.29))
     mat('r11_cp_wood_m', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_woodtex')
     mat('r11_cp_rust_m', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_rusttex')
-    mat('r11_cp_rustdk_m', (0.40, 0.40, 0.40), base='corehub_intro/r11_cp_rusttex')
+    mat('r11_cp_rustdk_m', (0.28, 0.28, 0.28), base='corehub_intro/r11_cp_rusttex')     # film 3580: walls ~30
     mat('r11_cp_floor_m', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_floortex')
     mat('r11_cp_concrete_m', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_concretetex')
-    mat('r11_cp_beige_m', (0.12, 0.08, 0.05))
+    mat('r11_cp_beige_m', (0.62, 0.42, 0.235))
+    mat('r11_cp_panel_a', (0.21, 0.21, 0.22))          # A4: the dark grey panel round the tube mouth (film 3743: 59)
     mat('r11_cp_recess', (0.10, 0.08, 0.06))
     mat('r11_cp_light', (0.68, 0.68, 0.68))
     mat('r11_cp_trim_w', (0.85, 0.85, 0.84))
     mat('r11_cp_recess_y', (0.62, 0.62, 0.62))
+    mat('r11_cp_recess_r', (0.36, 0.23, 0.19))
     mat('r11_cp_orange', (0.95, 0.38, 0.16))
     mat('r11_cp_trim', (0.35, 0.33, 0.31))
     mat('r11_cp_endring', (0.10, 0.10, 0.10))
@@ -120,10 +123,13 @@ def materials():
     mat('r11_cp_bring_dk', (0.20, 0.20, 0.20))
     mat('r11_cp_black_m', (0.02, 0.02, 0.02))
     mat('r11_cp_shut_edge', (0.10, 0.07, 0.04))
-    mat('r11_cp_lamp', (0.70, 0.62, 0.52))
+    lamp_texture()
+    mat('r11_cp_lamp', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_lamptex')
     mat('r11_cp_lamp_rim', (0.03, 0.03, 0.03))
     ramp('r11_cp_rimw', (0.86, 0.86, 0.87), (0.16, 0.22, 0.32, 0.48, 0.72, 1.0))
     ramp('r11_cp_rimg', (0.72, 0.72, 0.73), (0.03, 0.06, 0.12, 0.25, 0.50, 1.0))
+    card_textures()
+    a2_texture()
 
 
 def ring_z(m, z, r0, r1, material, n=32, a0=0.0, a1=360.0, up=False):
@@ -250,14 +256,16 @@ PET = 134.0        # half size of the closed iris square (petal = PET x PET)
 RING_R = 124.0     # bevelled ring on the petals (film: R 117-131 from 3772 / 3800 / 3830)
 
 
-def petal(face='r11_cp_petal'):
+def petal(face='r11_cp_petal', ring='r11_cp_petal_ring', ring_lt='r11_cp_petal_ring_lt'):
     """one petal in the +X+Y quadrant, corner on the axis, face toward -Z (seen from below) at z = 0
     (film: dark wood brown before the cut (3730: 88 58 22), light orange-brown after it (3820: 136 86 45))"""
     m = Mesh(); P = PET
     m.quad(face, V(0, 0, 0), V(0, P, 0), V(P, P, 0), V(P, 0, 0))                         # faces -Z
     m.box((0, 0, 0.1), (P, P, 3.0), face, mats={'-z': None})
-    ring_z(m, -0.6, RING_R - 20, RING_R, 'r11_cp_petal_ring', n=40, a0=0, a1=90)        # film 3815: band ~19 units
-    ring_z(m, -0.8, RING_R - 8, RING_R - 4, 'r11_cp_petal_ring_lt', n=40, a0=0, a1=90)
+    # film 3803-3833 (unprojected): a wide dark translucent-looking band from R 112 to 134 with a thin light line at its
+    # inner edge
+    ring_z(m, -0.6, RING_R - 12, RING_R + 10, ring, n=40, a0=0, a1=90)
+    ring_z(m, -0.8, RING_R - 12, RING_R - 9, ring_lt, n=40, a0=0, a1=90)
     ring_z(m, -0.6, 0.0, 30.0, 'r11_cp_hub', n=40, a0=0, a1=90)
     ring_z(m, -1.0, 0.0, 6.0, 'r11_cp_green', n=40, a0=0, a1=90)
     # diagonal strut to the corner, a bolt bar across its end
@@ -292,10 +300,31 @@ def frame_out():
     m = Mesh(); ring_z(m, 0.0, 134.0, 192.0, 'r11_cp_frame_out', n=40); return m
 
 
-def lamp():
-    """the round lamp on the shutter (film 3850-3950): beige disc in a black ring, facing -Z"""
-    m = Mesh()
-    ring_z(m, -1.0, 0.0, 26.0, 'r11_cp_lamp', n=32)
+LAMP_PROF = [(-1.0, (238, 214, 160)), (-0.74, (196, 160, 110)), (-0.56, (166, 137, 99)), (-0.22, (146, 124, 95)),
+             (0.13, (136, 116, 93)), (0.48, (124, 110, 91)), (0.83, (100, 95, 87)), (1.0, (84, 84, 80))]
+
+
+def lamp_texture(n=128):
+    """the lamp's dome seen from below (film 3890, 640 px frame: disc radius 46 px, rows from its top: rim highlight
+    238 214 160, 166 137 99 at -0.56 R, 136 116 93 at the centre, grey 100 95 87 near the bottom); u = model +X (the
+    picture's up in the hold) from -R to R, v = model Y (symmetric, so either v direction gives the same picture)"""
+    u = (np.arange(n) + 0.5) / n * 2 - 1; X, Y = np.meshgrid(u, u)      # rows = v (Y), columns = u (X)
+    dy = -X; img = np.zeros((n, n, 3))
+    for c in range(3):
+        img[..., c] = np.interp(dy, [a for a, b in LAMP_PROF], [b[c] for a, b in LAMP_PROF])
+    r = np.sqrt(X * X + Y * Y) + 1e-9
+    w = np.clip((r - 0.72) / 0.22, 0, 1) * np.clip(X / r, 0, 1) ** 2
+    img = img * (1 - w[..., None]) + np.array([240.0, 218.0, 162.0]) * w[..., None]
+    write_texture('corehub_intro/r11_cp_lamptex', np.clip(img, 0, 255).astype(np.uint8), clamp=True)
+
+
+def lamp(R=26.0):
+    """the round lamp on the shutter (film 3850-3950): shaded dome disc in a black ring, facing -Z"""
+    m = Mesh(); n = 32
+    for i in range(n):
+        b0 = 2 * math.pi * i / n; b1 = 2 * math.pi * (i + 1) / n
+        P = [(0.0, 0.0), (R * math.cos(b1), R * math.sin(b1)), (R * math.cos(b0), R * math.sin(b0))]
+        m.tri('r11_cp_lamp', *[V(x, y, -1.0) for x, y in P], uv=[((x / R + 1) / 2, (y / R + 1) / 2) for x, y in P])
     ring_z(m, -0.5, 26.0, 32.0, 'r11_cp_lamp_rim', n=32)
     wall_z(m, -1.0, 0.0, 26.0, 'r11_cp_lamp_rim', n=32, inward=False)
     return m
@@ -339,15 +368,16 @@ def a_tube(z_end=0.0, length=1850.0, collars=tuple(16.0 + 112.0 * k for k in ran
             m.box((c[0] - w, c[1] - w, 0.0), (c[0] + w, c[1] + w, length), 'r11_cp_rail')
     for z in collars:
         m.add(collar(), offset=(0, 0, z))
-    ring_z(m, -1.0, 51.0, 96.0, 'r11_cp_endring', n=32)
-    ring_z(m, -0.5, 96.0, 104.0, 'r11_cp_col_rim', n=32)
+    ring_z(m, -1.0, 51.0, 74.0, 'r11_cp_endring', n=32)          # film 3616: dark from 90 to 135 px at 254 below
+    ring_z(m, -0.5, 74.0, 80.0, 'r11_cp_col_rim', n=32)
     wall_z(m, -1.0, 30.0, 51.0, 'r11_cp_endring_in', n=32, inward=True)
     m.add(tube_glass(length, 58.0))
     return m
 
 
 def a_shaft_wrap():
-    return a_shaft(zsplit=1.0)                # dim rust all the way (film 119.6-120.5: dark walls round the collars)
+    return a_shaft(zsplit=450.0)              # lit rust below z 1100 (film 3595-3615: lit walls with orange stripes at the
+                                              # picture's edges once the camera is below ~1550), dim above
 
 
 def b_tube(length=1500.0, R=61.0):
@@ -367,34 +397,64 @@ def b_tube(length=1500.0, R=61.0):
     return m
 
 
-def ceiling(W=1300.0, rec=185.0, z_tiles=0.0, z_panel=42.0, hole=61.0, strip=True):
+def ceiling(W=1300.0, rec=185.0, z_tiles=0.0, z_panel=42.0, hole=61.0, strip=True, rec_ylo=170.0):
     """the vault ceiling seen from below (origin at the hub's x, y and the tiles' z): tiles with a square recess
     (dark inner walls, an orange light strip on the +Y wall, a beige back panel with the tube hole)"""
-    m = Mesh(); zt = z_tiles; zp = z_panel
-    # brown tiles, except beyond the recess on the +Y side (picture right): a flat light grey surface (film 3800: pink
-    # in the red light right of the recess's orange strip; 3880-3930: light grey right of the shutter's edge)
-    for (a, b, mt) in (((-W, -W), (W, -rec), 'r11_cp_wood_m'), ((-W, -rec), (-rec, rec), 'r11_cp_wood_m'),
-                       ((rec, -rec), (W, rec), 'r11_cp_wood_m'), ((-W, rec), (W, W), 'r11_cp_light')):
+    m = Mesh(); zt = z_tiles; zp = z_panel; yl = rec_ylo      # the recess: x -rec..rec, y -yl..rec (film 3821-3833: the
+    # -Y (picture left) opening edge at y -170; the back panel is sandy like the petals, film 3821: 139 94 51)
+    for (a, b, mt) in (((-W, -W), (W, -yl), 'r11_cp_wood_m'), ((-W, -yl), (-rec, rec), 'r11_cp_wood_m'),
+                       ((rec, -yl), (W, rec), 'r11_cp_wood_m'), ((-W, rec), (W, W), 'r11_cp_light')):
         m.quad(mt, V(a[0], a[1], zt), V(a[0], b[1], zt), V(b[0], b[1], zt), V(b[0], a[1], zt))   # faces -Z
     m.uv_box(scale=248.0, only=['r11_cp_wood_m'])
-    # recess walls (inward)
-    m.quad('r11_cp_recess', V(rec, -rec, zp), V(rec, rec, zp), V(rec, rec, zt), V(rec, -rec, zt))         # inward
-    m.quad('r11_cp_recess', V(-rec, rec, zp), V(-rec, -rec, zp), V(-rec, -rec, zt), V(-rec, rec, zt))
+    m.quad('r11_cp_recess', V(rec, -yl, zp), V(rec, rec, zp), V(rec, rec, zt), V(rec, -yl, zt))         # inward
+    m.quad('r11_cp_recess', V(-rec, rec, zp), V(-rec, -yl, zp), V(-rec, -yl, zt), V(-rec, rec, zt))
     m.quad('r11_cp_recess_y', V(rec, rec, zp), V(-rec, rec, zp), V(-rec, rec, zt), V(rec, rec, zt))
-    m.quad('r11_cp_recess', V(-rec, -rec, zp), V(rec, -rec, zp), V(rec, -rec, zt), V(-rec, -rec, zt))
+    m.quad('r11_cp_recess', V(-rec, -yl, zp), V(rec, -yl, zp), V(rec, -yl, zt), V(-rec, -yl, zt))
     if strip == 'only':
         m = Mesh()
     if strip:
         m.quad('r11_cp_orange', V(rec - 12, rec - 0.5, zp - 6), V(-rec + 12, rec - 0.5, zp - 6), V(-rec + 12, rec - 0.5, zt + 6), V(rec - 12, rec - 0.5, zt + 6))
-    # back panel with a round hole (faces -Z)
     n = 32
     for k in range(n):
         a0 = 2 * math.pi * k / n; a1 = 2 * math.pi * (k + 1) / n
         def sq(a):
-            c, s_ = math.cos(a), math.sin(a); t = rec / max(abs(c), abs(s_)); return (c * t, s_ * t)
+            c, s_ = math.cos(a), math.sin(a); ly = rec if s_ > 0 else yl
+            t = min(rec / max(abs(c), 1e-9), ly / max(abs(s_), 1e-9)); return (c * t, s_ * t)
         p0 = (hole * math.cos(a0), hole * math.sin(a0)); p1 = (hole * math.cos(a1), hole * math.sin(a1))
         q0 = sq(a0); q1 = sq(a1)
+        if strip == 'only': continue
+        m.quad('r11_cp_panel_a', V(p0[0], p0[1], zp), V(p1[0], p1[1], zp), V(q1[0], q1[1], zp), V(q0[0], q0[1], zp))
+        # the corners of the rectangle between q0 and q1 (the polygon from the angular steps misses them)
+    return m
+
+
+def ceiling_b(W=1300.0, xlo=185.0, xhi=178.0, ylo=170.0, yhi=150.0, depth=150.0, hole=61.0, strip=False):
+    """the ceiling for B after the iris has closed (origin as ceiling()): a deep recess (film 3803-3833, unprojected with
+    the measured camera: opening x -185..178, y -170..150; the -Y wall is seen from z +0 to +150 between the petals and
+    the opening, so the recess is ~150 deep): -Y and -X walls dark, the +X wall dark near the opening and sandy deeper
+    (film 3821: 25 11 8 / 139 94 51), the +Y wall dark rust with the orange light strip along the opening"""
+    m = Mesh(); zp = depth
+    for (a, b, mt) in (((-W, -W), (W, -ylo), 'r11_cp_wood_m'), ((-W, -ylo), (-xlo, yhi), 'r11_cp_wood_m'),
+                       ((xhi, -ylo), (W, yhi), 'r11_cp_wood_m'), ((-W, yhi), (W, W), 'r11_cp_light')):
+        m.quad(mt, V(a[0], a[1], 0), V(a[0], b[1], 0), V(b[0], b[1], 0), V(b[0], a[1], 0))
+    m.uv_box(scale=248.0, only=['r11_cp_wood_m'])
+    def wall(mt, x0, y0, x1, y1, za, zb):            # inward faces (seen from inside the recess)
+        m.quad(mt, V(x0, y0, zb), V(x1, y1, zb), V(x1, y1, za), V(x0, y0, za))
+    wall('r11_cp_recess', xhi, -ylo, xhi, yhi, 0, 65); wall('r11_cp_beige_m', xhi, -ylo, xhi, yhi, 65, zp)       # +X
+    wall('r11_cp_recess', -xlo, yhi, -xlo, -ylo, 0, zp)                                                            # -X
+    wall('r11_cp_recess', -xlo, -ylo, xhi, -ylo, 0, zp)                                                            # -Y
+    wall('r11_cp_recess_r', xhi, yhi, -xlo, yhi, 0, zp)                                                            # +Y
+    if strip:                                        # the orange strip only (a separate model: film from 3800 on)
+        m = Mesh(); m.quad('r11_cp_orange', V(xhi - 10, yhi - 0.5, 30), V(-xlo + 10, yhi - 0.5, 30), V(-xlo + 10, yhi - 0.5, 4), V(xhi - 10, yhi - 0.5, 4)); return m
+    n = 32
+    for k in range(n):
+        a0 = 2 * math.pi * k / n; a1 = 2 * math.pi * (k + 1) / n
+        def sq(a):
+            c, s_ = math.cos(a), math.sin(a); lx = xhi if c > 0 else xlo; ly = yhi if s_ > 0 else ylo
+            t = min(lx / max(abs(c), 1e-9), ly / max(abs(s_), 1e-9)); return (c * t, s_ * t)
+        p0 = (hole * math.cos(a0), hole * math.sin(a0)); p1 = (hole * math.cos(a1), hole * math.sin(a1)); q0 = sq(a0); q1 = sq(a1)
         m.quad('r11_cp_beige_m', V(p0[0], p0[1], zp), V(p1[0], p1[1], zp), V(q1[0], q1[1], zp), V(q0[0], q0[1], zp))
+    m.poly('r11_cp_black_m', [(math.cos(2 * math.pi * k / 24) * hole, math.sin(2 * math.pi * k / 24) * hole, zp + 2) for k in range(24)][::-1])
     return m
 
 
@@ -421,20 +481,116 @@ def rim_cyl(L=520.0, R=62.0, light=(0.0, 0.55, -0.83), mat_='r11_cp_rimw'):
     return m
 
 
+# ------------------------------------------------------------------------------------------------ B: the shaded object at the right
+# film 3756-3800 and 3856-3948 (measured on the hold, 3864-3930, 640x400 px): its left edge is curved (relative to
+# row 190: -29 px at row 10, -13 at 130, +8 at 250, +16 at 310), the surface is light at that edge and falls off
+# to dark toward the right: I(d) = B + (A - B) exp(-(d - 3) / s), d = px from the edge; A 95 (top) .. 160 (bottom),
+# B 29 .. 50, s 42 .. 60 px. Low on the object a translucent textured cover (the film's stray capsule cover) with a
+# white sliver at its top-left corner and a dark line along its left edge.
+CARD_D = 132.0
+CARD_EDGE = [(-40, -33), (10, -29), (70, -24), (130, -13), (190, 0), (250, 8), (310, 16), (370, 19), (440, 22)]
+CARD_A = [(-40, 90), (20, 95), (120, 114), (220, 155), (320, 162), (440, 162)]
+CARD_B = [(-40, 28), (20, 29), (120, 35), (220, 42), (320, 48), (440, 52)]
+CARD_S = [(-40, 40), (20, 42), (120, 50), (220, 60), (320, 55), (440, 55)]
+CARD_ROWS = list(range(-40, 441, 15))
+CARD_W = 420.0
+
+
+def _iv(tab, y): return float(np.interp(y, [a for a, b in tab], [b for a, b in tab]))
+
+
+def card_textures():
+    d = (np.arange(256) + 0.5) / 256 * CARD_W
+    for k in range(len(CARD_ROWS) - 1):
+        y = 0.5 * (CARD_ROWS[k] + CARD_ROWS[k + 1]); A = _iv(CARD_A, y); B = _iv(CARD_B, y); s = _iv(CARD_S, y)
+        I = B + (A - B) * np.exp(-np.maximum(d - 3.0, 0) / s)
+        img = np.repeat(np.repeat(I[None, :, None], 4, axis=0), 3, axis=2)
+        write_texture('corehub_intro/r11_cp_cardtex%d' % k, np.clip(img, 0, 255).astype(np.uint8), clamp=True)
+        mat('r11_cp_card%d' % k, (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_cardtex%d' % k, nocull=True)
+    rng = np.random.default_rng(11)
+    v = 172 + 14 * _noise(rng, 128, 0.8, 0.8) + 8 * _noise(rng, 128, 4, 4)
+    write_texture('corehub_intro/r11_cp_covertex', np.repeat(np.clip(v, 0, 255)[..., None], 3, axis=2).astype(np.uint8))
+    mat('r11_cp_cover', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_covertex', alpha=0.55, translucent=True, nocull=True)
+    mat('r11_cp_cover_w', (0.85, 0.86, 0.86), nocull=True)
+    mat('r11_cp_cover_dk', (0.16, 0.16, 0.16), nocull=True)
+
+
+def rim_card(D=CARD_D):
+    """camera-carried card (model X = picture up, Y = picture left, Z toward the camera), origin = the left edge at
+    picture row 190, D ahead of the camera"""
+    m = Mesh(); k = D / 461.88
+    def P(dx, y, z=0.0): return V(-(y - 190.0) * k, -dx * k, z)
+    for i in range(len(CARD_ROWS) - 1):
+        ya, yb = CARD_ROWS[i], CARD_ROWS[i + 1]; ea, eb = _iv(CARD_EDGE, ya), _iv(CARD_EDGE, yb)
+        mt = 'r11_cp_card%d' % i
+        t1 = m.tri(mt, P(ea, ya), P(eb, yb), P(eb + CARD_W, yb), uv=[(0.0, 0.5), (0.0, 0.5), (1.0, 0.5)])
+        t2 = m.tri(mt, P(ea, ya), P(eb + CARD_W, yb), P(ea + CARD_W, ya), uv=[(0.0, 0.5), (1.0, 0.5), (1.0, 0.5)])
+    # the cover: a wedge low on the object
+    pts = [(14, 290), (30, 320), (48, 380), (60, 440), (12, 440), (12, 380), (13, 320)]
+    def E(y): return _iv(CARD_EDGE, y)
+    poly = [P(E(y) + dd, y, 0.3) for dd, y in pts]
+    for j in range(1, len(poly) - 1):
+        m.tri('r11_cp_cover', poly[0], poly[j], poly[j + 1], uv=[(0.0, 0.0), (0.3 * j, 0.6), (0.3 * j + 0.3, 0.2)])
+    for (y0, y1, d0, d1, mt) in ((262, 294, 8, 13, 'r11_cp_cover_w'), (294, 440, 10.5, 12.5, 'r11_cp_cover_dk')):
+        m.quad(mt, P(E(y0) + d0, y0, 0.5), P(E(y1) + d0, y1, 0.5), P(E(y1) + d1, y1, 0.5), P(E(y0) + d1, y0, 0.5))
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ A2 backdrop
+# film 3650 (camera still above the lid; grey 30th percentiles of 40 x 25 px cells): the head cushion's light inside
+# (133 140 138) framed by a darker outline (92 98 97: left x < 35, right x 515-565, below y 150-222), lighter beyond
+# its right side (126 131 129), the body cushion below (150 156 154, from y 292) with a shadow along its top edge
+# (95 100 99, y 245-292, x 130-500). Drawn in picture coordinates `depth` below the camera (like cracks()).
+A2_PAL = [(133, 140, 138), (92, 98, 97), (126, 131, 129), (150, 156, 154), (95, 100, 99)]
+
+
+def a2_texture():
+    img = np.zeros((4, 16, 3), np.uint8)
+    for i, c in enumerate(A2_PAL): img[:, i] = c
+    write_texture('corehub_intro/r11_cp_a2paltex', img, mips=False, clamp=True)
+    mat('r11_cp_a2pal', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_a2paltex', nocull=True)
+
+
+def a2_backdrop(depth=20.0):
+    m = Mesh(); F = 461.88
+    def w(px, py, lay): return V(-(py - 199.5) / F * depth, -(px - 319.5) / F * depth, 0.02 * lay)
+    def rrect(x0, y0, x1, y1, rad, col, lay, corners=(0, 0, 1, 1)):
+        pts = []
+        for (cx, cy, a0, rr) in ((x1 - rad, y0 + rad, -90, corners[1]), (x1 - rad, y1 - rad, 0, corners[2]),
+                                 (x0 + rad, y1 - rad, 90, corners[3]), (x0 + rad, y0 + rad, 180, corners[0])):
+            r_ = rad if rr else 0.0
+            ccx = cx if rr else (x1 if a0 in (-90, 0) else x0); ccy = cy if rr else (y0 if a0 in (-90, 180) else y1)
+            for k in range(7 if rr else 1):
+                a = math.radians(a0 + 15 * k); pts.append((ccx + r_ * math.cos(a), ccy + r_ * math.sin(a)))
+        uv = ((col + 0.5) / 16.0, 0.5)
+        P = [w(x, y, lay) for x, y in pts]
+        # picture (x right, y down) -> model is mirrored, so reverse for a face toward +Z (the camera)
+        for k in range(1, len(P) - 1): m.tri('r11_cp_a2pal', P[0], P[k + 1], P[k], uv=[uv, uv, uv])
+    rrect(-300, -300, 940, 700, 0, 1, 0, corners=(0, 0, 0, 0))            # outline grey everywhere
+    rrect(565, -300, 940, 150, 0, 2, 1, corners=(0, 0, 0, 0))             # lighter beyond the right side
+    rrect(35, -300, 515, 150, 70, 0, 1, corners=(0, 0, 1, 1))             # head cushion inside
+    rrect(-300, 245, 940, 700, 0, 3, 1, corners=(0, 0, 0, 0))             # body cushion
+    rrect(130, 245, 500, 292, 20, 4, 2, corners=(1, 1, 1, 1))             # its shadowed top edge
+    return m
+
+
 def build():
     materials()
     save(pod(), 'r11_cp_pod')
-    save(cracks(), 'r11_cp_crack')
+    save(cracks(depth=9.0), 'r11_cp_crack')
+    save(a2_backdrop(depth=9.6), 'r11_cp_a2bg')
     save(petal(), 'r11_cp_petal')
-    save(petal('r11_cp_petal_dk'), 'r11_cp_petal_dk')
+    save(petal('r11_cp_petal_dk', 'r11_cp_petal_ring_dk', 'r11_cp_petal_ring_dk'), 'r11_cp_petal_dk')     # film 3725-3750: no light ring on the open petals
     save(frame_ring(), 'r11_cp_frame')
     save(frame_out(), 'r11_cp_frameout')
     save(lamp(), 'r11_cp_lamp')
     save(shutter(), 'r11_cp_shutter')
-    save(rim_cyl(light=(0.0, 0.85, -0.5), mat_='r11_cp_rimg'), 'r11_cp_rim2')   # carried with the camera: light at its left edge, dark to the right
+    save(rim_card(), 'r11_cp_rim2')   # carried with the camera: light at its left edge, dark to the right
     save(a_shaft_wrap(), 'r11_cp_ashaft')
     save(a_tube(), 'r11_cp_atube')
     save(b_tube(), 'r11_cp_btube')
     save(ceiling(strip=False), 'r11_cp_ceiling')
     save(ceiling(strip='only'), 'r11_cp_strip')
+    save(ceiling_b(), 'r11_cp_ceilb')
+    save(ceiling_b(strip=True), 'r11_cp_stripb')
     save(concrete_wall(), 'r11_cp_concrete')

@@ -24,6 +24,10 @@ the film's pink-white band shaded by angle, thin (depth 0.3R) with dark copper i
 and the last straight (2846), pink-white at 2855, lit at 2877. Wall hole = ragged model with shards, a white beam and a
 pipe. Shaft: copper truss towers and pipes on the +y side, darker grey walls. Static models are prop_static
 (make_static), fades re-fitted for the game's gamma-space fades.
+Round 4: static shaft collars every 6 frames (the film's rings grow and pass; the travelling ring is unused), brown wall
+moved to XW -4.20 (the film passes its collar at 2608) with its top at 0.82, gallery collars at the COLMAP clusters with
+dark-glass faces, a pale bend collar at 2592, a glass tube section at 2816-2834 instead of the copper collar at 2819,
+the wall hole 1.45x and moved to the film's place, the rust room 3.0 high with plank ceiling / floor, brighter planks.
 Build the camera data with:  python3 -c "import sys; sys.path.insert(0,'.'); from scenes import sludge; sludge.build_camera()"
 """
 import json, math, os
@@ -36,6 +40,7 @@ NAME = 'sg'                                   # data/sg_ride.json (camera + tube
 K = 0.6                                       # build scale (cell C4 is too small for true scale)
 ORIGIN = (5950.0, 7300.0, -1700.0)            # map position of the camera at frame 2536 (shaft bottom)
 S_COLMAP = 545.0                              # map units per COLMAP unit (gallery)
+XW = -4.20                                    # COLMAP x of the brown wall between the shaft and the gallery (round 4)
 XB = 1.12                                     # COLMAP x of the bulkhead between the gallery and the rust room
 S_RUST = 300.0                                # map units per COLMAP unit beyond the bulkhead (round 3): the film's exit
                                               # collars (R 61.06) approach at 9.8-13.5 u/frame (2712-2744: outer band
@@ -271,15 +276,18 @@ def gallery(g, yg, zg):
     z -3.27; collars the camera passes at x -4.04, -2.70, 1.14 (spacing 1.33)."""
     T = 0.03; tile = 150.0
     # wall between the shaft and the gallery (brown rust, hole for the tube)
-    g.wall_with_hole('x', -3.87, -3.83, (-3.4, -4.0), (3.6, 0.65), (yg, zg), 0.13, BROWN, 220.0)
+    # (round 4: top 0.65 -> 0.82: film 2585-2588 shows the brown wall up to COLMAP z 0.80-0.82 at XW, unprojected at two frames)
+    # (round 4: moved from x -3.87 to XW = -4.20: the film's camera passes the wall's collar at 2608-2609 (87.0 s),
+    #  ours passed it at 2617, 0.27 s late - the hole and its collar were half the film's size at 86.5-87 s)
+    g.wall_with_hole('x', XW - 0.02, XW + 0.02, (-3.4, -4.0), (3.6, 0.82), (yg, zg), 0.13, BROWN, 220.0)
     # gallery side walls and ceiling (black tiles / dark)
     # (above the bulkhead floor they end at the bulkhead: the rust room beyond is built at its own scale)
     for y0, y1 in ((3.5, 3.5 + T), (-3.3 - T, -3.3)):
-        g.box((-3.85, y0, -4.0), (2.55, y1, -0.78), TILE, tile)
-        g.box((-3.85, y0, -0.78), (1.14, y1, 0.65), TILE, tile)
-    g.box((-3.85, -3.3, 0.6), (1.14, 3.5, 0.6 + T), FLAT)
+        g.box((XW + 0.02, y0, -4.0), (2.55, y1, -0.78), TILE, tile)
+        g.box((XW + 0.02, y0, -0.78), (1.14, y1, 0.65), TILE, tile)
+    g.box((XW + 0.02, -3.3, 0.6), (1.14, 3.5, 0.6 + T), FLAT)
     # sludge pit
-    g.box((-3.85, -3.3, -3.73 - T), (1.40, 3.5, -3.73), SLUDGE, 260.0, 256)
+    g.box((XW + 0.02, -3.3, -3.73 - T), (1.40, 3.5, -3.73), SLUDGE, 260.0, 256)
     # upper level: white face toward the pit, black floor
     # (film 2665-2690: the white band of the far ledge is ~60% of the face's height; its upper part is dark trim)
     g.box((1.40, -3.3, -3.73), (2.5, 3.5, -3.26), WHITE, 120.0, mats={'+z': TILE})
@@ -343,13 +351,14 @@ def chamber_props(v, info):
 def rust_room(g, yg, zg, xf):
     """the room after the gallery: plank wall at x 4.5 (COLMAP plane, 11000 points) with a white truss catwalk in
     front (x 4.33-4.45, top at the camera's height), a hole in the wall at y -1.96; the final tube runs along -y at x 3.90"""
-    T = 0.03
-    g.box((4.50, -21.5, -1.5), (4.50 + T, 1.6, 1.5), PLANK, 330.0, 256)
-    g.box((1.14, 1.6, -1.5), (4.53, 1.6 + T, 1.5), PLANK, 330.0, 256)
-    g.box((1.14, -21.5, 1.5), (4.53, 1.6, 1.5 + T), FLAT)
-    g.box((1.14, -21.5, -1.5 - T), (4.53, 1.6, -1.5), FLAT)
-    g.box((1.13, -21.5, -1.45), (1.13 + T, -3.3, 1.5), PLANK, 330.0, 256)      # all beyond the seam (XB)
-    g.box((1.14, -21.5 - T, -1.5), (4.53, -21.5, 1.5), PLANK, 330.0, 256)
+    T = 0.03; ZT = 3.0          # round 4: ceiling 1.5 -> 3.0 and plank-dark ceiling / floor (the film shows no black
+                                # above / right of the final tube at 95-95.5 s; ours showed the black ceiling there)
+    g.box((4.50, -21.5, -1.5), (4.50 + T, 1.6, ZT), PLANK, 330.0, 256)
+    g.box((1.14, 1.6, -1.5), (4.53, 1.6 + T, ZT), PLANK, 330.0, 256)
+    g.box((1.14, -21.5, ZT), (4.53, 1.6, ZT + T), PLANK, 330.0, 256)
+    g.box((1.14, -21.5, -1.5 - T), (4.53, 1.6, -1.5), PLANK, 330.0, 256)
+    g.box((1.13, -21.5, -1.45), (1.13 + T, -3.3, ZT), PLANK, 330.0, 256)      # all beyond the seam (XB)
+    g.box((1.14, -21.5 - T, -1.5), (4.53, -21.5, ZT), PLANK, 330.0, 256)
     # the wall hole is a model (wall_hole: ragged dark opening, broken plank fragments, a white beam)
 
 
@@ -358,9 +367,10 @@ def wall_hole(v, info, yg, zg):
     scale) in front of the wall plane, broken plank fragments around its rim, a white beam sticking out of it toward
     the tube (film 2824: beam left of the centre, slightly below), a pipe running into the hole from the left"""
     from lib.gen import save, Mesh, V
-    c = colmap_to_map((4.484, -2.06, zg - 0.054), info)           # hole centre on the wall's face (map)
+    # (round 4: film 93.75-94.25 s puts the hole ~45 px (of 320) right of ours and 10 px higher, ~1.45x as large)
+    c = colmap_to_map((4.484, -2.18, zg - 0.024), info)           # hole centre on the wall's face (map)
     k = K; m = Mesh(); rng = np.random.default_rng(5)
-    n = 22; R0 = 52.0 * k
+    n = 22; R0 = 75.0 * k
     ang = np.linspace(0, 2 * np.pi, n, endpoint=False) + rng.uniform(-0.08, 0.08, n)
     rad = R0 * (0.62 + 0.38 * rng.uniform(0, 1, n)) * np.where(np.arange(n) % 2 == 0, 1.0, 0.72)
     # opening in the (y, z) plane, x = 0 (facing -x, toward the tube); slightly wider than tall
@@ -418,7 +428,7 @@ def shaft_trusses(v):
     from models import sludge as M
     k = K
     # (bars 13 / 12 thick: the film's white truss is thin members with dark gaps, region mean 92 against our 143)
-    save(M.truss(6900 * k, 160 * k, 80 * k, 13 * k, bays=36, flat=True), 'r11_sg_tw_white')
+    save(M.truss(6900 * k, 160 * k, 80 * k, 9 * k, bays=36, flat=True), 'r11_sg_tw_white')     # round 4: 13 -> 9 (film region mean ~110)
     save(M.truss(1000 * k, 140 * k, 80 * k, 12 * k, bays=6, flat=True), 'r11_sg_tw_whiteh')
     t = lambda p: np.asarray(ORIGIN) + k * np.asarray(p, dtype=float)
     n = 0
@@ -503,12 +513,15 @@ function SgFade(t) {
     lit = 'models/corehub_intro/r11_sg_collar_lit.mdl'
     mdl = 'models/corehub_intro/r11_sg_collar.mdl'
     cu = 'models/corehub_intro/r11_sg_sleeve.mdl'
-    moving_ring(v, d, rd)
+    # round 4: the shaft's copper collars are static, one every 6 frames (600 units; passes at 2557.05 measured by the
+    # export, the others from the film's ring sizes); the old travelling ring (moving_ring) is no longer used
+    save(M.shaft_ring(125.0 * K), 'r11_sg_shring')
+    tube.add_collars(v, rd, model='models/corehub_intro/r11_sg_shring.mdl', frames=[2533.05, 2539.05, 2545.05, 2551.05, 2557.05, 2563.05, 2569.05], prefix='r11_sg_sh')
     # the first exit collar sits at the scale seam (bulkhead): the camera reaches it at the gallery's speed, so it is
     # built 1.6x (film 2720: band outer radius 216 px with our camera 207 units away -> R 97)
     save(M.collar(K * 1.6, band='sectors'), 'r11_sg_collar_big')
     big = 'models/corehub_intro/r11_sg_collar_big.mdl'
-    for k, x in enumerate((-3.87, -2.53, -1.20, 0.13, 1.12, 2.20)):        # 2.20: passed at 2758 like the film
+    for k, x in enumerate((XW, -2.70, -1.37, -0.04, 1.12, 2.20)):     # round 4: -2.70.. = the COLMAP clusters (passes 2643 like the film)        # 2.20: passed at 2758 like the film
         p = colmap_to_map((x, yg, zg), info)
         # (the film's last gallery collar, passed at 2704-2707, is pink-white; built 1.6x pink it filled the frame at
         # 90.25 s, so it stays a copper sleeve)
@@ -517,7 +530,15 @@ function SgFade(t) {
     # 2852-2856, the lit one ahead at 2858-2867)
     save(M.collar(K, band='copper'), 'r11_sg_collar_cu')
     cuc = 'models/corehub_intro/r11_sg_collar_cu.mdl'
-    tube.add_collars(v, rd, model=cuc, frames=[2819.0, 2846.0], prefix='r11_sg_turn')
+    tube.add_collars(v, rd, model=cuc, frames=[2846.0], prefix='r11_sg_turn')
+    save(M.collar(K, band='darkcopper'), 'r11_sg_collar_dcu')       # dark copper ring at the glass tube's mouth (film 92.25-93.75 s)
+    tube.add_collars(v, rd, model='models/corehub_intro/r11_sg_collar_dcu.mdl', frames=[2815.0], prefix='r11_sg_mouth')
+    # round 4: the copper collar at 2819 was a glass tube section with pale ribs in the film (93.9-94.6 s)
+    a = rd.pos(2816.0); b = rd.pos(2834.0); ax = (b - a) / np.linalg.norm(b - a)
+    save(M.glass_tube(61.06 * 1.15 * K, float(np.linalg.norm(b - a)), nrib=3), 'r11_sg_gtube')
+    E.add_prop(v, 'models/corehub_intro/r11_sg_gtube.mdl', a, tube.axis_angles(ax), name='r11_sg_gtube')
+    # round 4: the pale segmented collar the camera passes in the bend (film 2588-2591, 86.4 s)
+    tube.add_collars(v, rd, model=mdl, frames=[2592.0], prefix='r11_sg_bend')
     tube.add_collars(v, rd, model=mdl, frames=[2855.0], prefix='r11_sg_fin')
     tube.add_collars(v, rd, model=lit, frames=[2877.0], prefix='r11_sg_lit')
     lo = np.array([5000.0, 3200.0, -3000.0]); hi = np.array([12000.0, 9750.0, 5000.0])

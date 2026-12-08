@@ -1,6 +1,6 @@
 "UnlitGeneric"
 {
 "$basetexture" "lights/white002"
-"$color" "[0.8 0.8 0.79]"
+"$color" "[0.53 0.53 0.52]"
 "$model" "1"
 }

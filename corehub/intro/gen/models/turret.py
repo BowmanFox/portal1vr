@@ -279,9 +279,12 @@ def glow_band_texture(n=128, W=130.0, H=85.0, peak=0.54, base=0.19, mid=0.42):
     column 0 = its left as seen from the camera; RGBA, alpha = coverage (behind the haze veil: x 1 / (1 - veil alpha))"""
     yy, xx = np.mgrid[0:n, 0:n] / (n - 1.0)
     zu = yy * H; yu = (xx - 0.5) * W                    # units below the quad's top / right of its centre
+    # round 4 (env only): the film's red starts near the eye's height and stays flat below (rows: 0 above ~row 150,
+    # 26-35 below), wider to the right: ramp start / length, broad sigma / centre shift (TU_GLOWR)
+    gr = [float(x) for x in os.environ.get('TU_GLOWR', '4,12,45,15,1.0').split(',')]
     glow = np.exp(-0.5 * (yu / 11.0) ** 2 - 0.5 * ((zu - 15.0) / 10.0) ** 2)
-    ramp_v = np.clip((zu - 14.0) / 22.0, 0.0, 1.0) ** 1.3
-    broad = base + (mid - base) * np.exp(-0.5 * (yu / 30.0) ** 2)
+    ramp_v = np.clip((zu - gr[0]) / gr[1], 0.0, 1.0) ** gr[4]
+    broad = base + (mid - base) * np.exp(-0.5 * ((yu - gr[3]) / gr[2]) ** 2)
     a = np.clip(np.maximum(peak * glow, broad * ramp_v) + 0.35 * peak * glow * ramp_v, 0.0, 0.85)
     a *= np.clip((W / 2 - np.abs(yu)) / 6.0, 0.0, 1.0)  # soft side edges
     img = np.zeros((n, n, 4), np.uint8)
@@ -632,8 +635,16 @@ def build():
     mat('r11_tu_band_top', (0.40, 0.40, 0.40))
     mat('r11_tu_band_side', (0.30, 0.30, 0.30))
     mat('r11_tu_band_bot', (0.08, 0.08, 0.08))
-    save(tower_base(rf=float(os.environ.get('TU_RF', 92.0))), 'r11_tu_tower')     # (rf 81 at x 158 / 100 at x 143 scored lower)
+    sc = float(os.environ.get('TU_TSC', 1.0))     # round 4: whole tower base scaled (film 1918-1933: flange ~560-600 px wide)
+    save(tower_base(rf=float(os.environ.get('TU_RF', 92.0)) * sc, tf=18.0 * sc, rt=62.0 * sc, rs=50.0 * sc, r_tube=6.0 * sc,
+                    drop=160.0 * sc, out=260.0 * sc), 'r11_tu_tower')     # (rf 81 at x 158 / 100 at x 143 scored lower)
     save(grey_band(), 'r11_tu_band')
+    # round 4: the lift tube's two near rails as a model (the scene shows them only from ~66.2 s): origin = rail 1's
+    # bottom centre, rail 2 at +Y; 7 x 7, height 102 (z -262 .. -160 in room a1)
+    lr = Mesh()
+    for dy in (0.0, 47.0):
+        lr.obox(V(0, dy, 51.0), (3.5, 3.5, 51.0), rot_z(0.0), 'r11_tu_black_m')
+    save(lr, 'r11_tu_liftrails')
     save(sign(26.0, 26.0, 0.8), 'r11_tu_sign16')
     # own unlit turret (shell ramp: film 2046 light parts ~225, shaded edge ~105; legs dark grey ~45)
     ramp('r11_tu_tsh', (0.86, 0.86, 0.87), (0.36, 0.46, 0.57, 0.69, 0.82, 0.95))
@@ -659,7 +670,7 @@ def build():
             elif t.mat in ('r11_tu_teye', 'r11_tu_tglint'): t.mat = 'r11_tu_tsock'
     save(inv, 'r11_tu_turret_inv')
     save(glow_sprite(85.0, 95.0), 'r11_tu_glow2')
-    ga = [float(x) for x in os.environ.get('TU_GLOWA', '0.71,0.25,0.55').split(',')]       # peak, broad edge, broad middle
+    ga = [float(x) for x in os.environ.get('TU_GLOWA', '0.6,0.1,0.28').split(',')]       # peak, broad edge, broad middle
     write_texture('corehub_intro/r11_tu_glowbandtex', glow_band_texture(peak=ga[0], base=ga[1], mid=ga[2]), clamp=True)
     mat('r11_tu_glowband', (1.0, 1.0, 1.0), base='corehub_intro/r11_tu_glowbandtex', translucent=True, nocull=True)
     save(glow_band(), 'r11_tu_glowband')
