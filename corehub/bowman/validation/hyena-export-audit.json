@@ -1,0 +1,188 @@
+{
+  "character": "hyena",
+  "source_blend": "C:/Users/Bowman/Downloads/eee_fixed_oldlids_bigpupil_corners2.blend",
+  "source_blend_sha256": "78b26975136532d51e2acdb663cce1da1fe5dd6d6953153e4e024fc5de756c1f",
+  "source_blend_opened_read_only": true,
+  "shape_keys_in_source": 111,
+  "shape_keys_nonzero_and_baked": [],
+  "flexes_exported": false,
+  "eyeballs_exported": false,
+  "decimation_or_subdivision": "none (full resolution)",
+  "body": {
+    "vertices": 38573,
+    "polygons": 59052,
+    "materials_skin0": [
+      "hyena_brows_head",
+      "hyena_coat_blue",
+      "hyena_coat_blue_head",
+      "hyena_eyeliner_head",
+      "hyena_iris_blue_head",
+      "hyena_jewelry_head",
+      "hyena_pads",
+      "hyena_teeth_head"
+    ],
+    "head_faces": 23318,
+    "materials_orange": [
+      "hyena_brows_head",
+      "hyena_coat_orange",
+      "hyena_coat_orange_head",
+      "hyena_eyeliner_head",
+      "hyena_iris_orange_head",
+      "hyena_jewelry_head",
+      "hyena_pads",
+      "hyena_teeth_head"
+    ],
+    "parts": 5,
+    "weights": {
+      "vertices": 38573,
+      "limited_vertices": 11556,
+      "over_5pct_removed": 2054,
+      "maximum_removed_weight": 0.18013483017482113,
+      "mean_removed_weight": 0.006862768849613126
+    },
+    "triangles": 68483
+  },
+  "viewmodels": {
+    "v_hands": {
+      "vertices": 5594,
+      "triangles": 10899,
+      "bones": 43,
+      "wrist_matrix_max_error": 3.814697265625e-06,
+      "gun_triangles": 0,
+      "materials": [
+        "hyena_body",
+        "hyena_pads"
+      ],
+      "weights": {
+        "vertices": 5594,
+        "limited_vertices": 4114,
+        "over_5pct_removed": 306,
+        "maximum_removed_weight": 0.17237999778419733,
+        "mean_removed_weight": 0.009498541552169337
+      }
+    },
+    "portalgun": {
+      "vertices": 6828,
+      "triangles": 12745,
+      "bones": 45,
+      "wrist_matrix_max_error": 1.9073486328125e-06,
+      "gun_triangles": 7285,
+      "materials": [
+        "hyena_body",
+        "hyena_pads",
+        "v_portalgun",
+        "v_portalgun_glass"
+      ],
+      "weights": {
+        "vertices": 6828,
+        "limited_vertices": 2059,
+        "over_5pct_removed": 153,
+        "maximum_removed_weight": 0.17237999778419733,
+        "mean_removed_weight": 0.0038912063598348706
+      }
+    }
+  },
+  "physics_hull_triangles": {
+    "bip_foot_L": 208,
+    "bip_foot_R": 214,
+    "bip_hand_L": 220,
+    "bip_hand_R": 204,
+    "bip_head": 114,
+    "bip_hip_L": 350,
+    "bip_hip_R": 362,
+    "bip_knee_L": 118,
+    "bip_knee_R": 100,
+    "bip_lowerArm_L": 328,
+    "bip_lowerArm_R": 330,
+    "bip_pelvis": 112,
+    "bip_spine_3": 106,
+    "bip_toe_L": 100,
+    "bip_toe_R": 104,
+    "bip_upperArm_L": 154,
+    "bip_upperArm_R": 166,
+    "spring_L": 0,
+    "spring_R": 0,
+    "spring_base_L": 0,
+    "spring_base_R": 0,
+    "spring_end_L": 0,
+    "spring_end_R": 0
+  },
+  "jiggle_lengths": {
+    "Tail_1": 9.145917146221981,
+    "Tail_2": 7.44582733423741,
+    "Tail_3": 2.1840072352946476,
+    "Tail_4": 4.368021272968839,
+    "Ear.L": 1.57976233293792,
+    "Ear.L.002": 1.478515729564023,
+    "Ear.L.001": 0.9895674575349928,
+    "Ear.L.003": 0.9895599787292286,
+    "Ear.R": 1.5797532449604785,
+    "Ear.R.002": 1.4785165449741782,
+    "Ear.R.001": 0.7392543443991519,
+    "Ear.R.003": 0.7392618150552313
+  },
+  "max_bones_per_vertex": 3,
+  "stale_matrix_world_offset_corrected_m": [
+    0.0023933351039886475,
+    -0.22166000306606293,
+    0.7446553707122803
+  ],
+  "source_files": {
+    "Hyena_Corehub_Models.blend": {
+      "sha256": "ce997bd697a630d0daa9cdead51a05bff41e8d49e95dc142125223a50588ae71",
+      "bytes": 30698040
+    },
+    "hyena_part_00.smd": {
+      "sha256": "89d555c49cc8c32471dd968b43ef2ce11561fd0cf8f761544f309ef1385a809e",
+      "bytes": 5678782
+    },
+    "hyena_part_01.smd": {
+      "sha256": "0025137ab0b8335e0be7666c95e9ceb8149fb1a0335645552ce69250db43a181",
+      "bytes": 5164368
+    },
+    "hyena_part_02.smd": {
+      "sha256": "e88d824a294d24445321a08e6756719a4b704c949ec58da1d06a42138332b176",
+      "bytes": 5393637
+    },
+    "hyena_part_03.smd": {
+      "sha256": "35167a019f40d8b68b6ec22787fbcc1538747f185b0a28ab36dbed8d03dabd77",
+      "bytes": 5059149
+    },
+    "hyena_part_04.smd": {
+      "sha256": "9a89b346d52a044d9944d80fe8635508a710f31524ad55df04636122f8970b2b",
+      "bytes": 2128867
+    },
+    "hyena_physics.smd": {
+      "sha256": "2b52a9c6269944768febe5bb51e7ce5d8a5ec953b3cff40425271bd7995484ee",
+      "bytes": 739247
+    },
+    "player.qc": {
+      "sha256": "4677400d39db845b8af8d650df137f2edd149a25ffff906e9330eb364240a599",
+      "bytes": 22417
+    },
+    "portalgun/hyena_view.smd": {
+      "sha256": "137b0da51faa0ae8009cec87ec43a72bc2c0fde175e4f206e34632ca9fb3de69",
+      "bytes": 4170354
+    },
+    "portalgun/proportion_basis.smd": {
+      "sha256": "a9080f383bcac926244b495f8aaeb9a77c85c6cc6c60f6d404692092f9fa2811",
+      "bytes": 4959
+    },
+    "portalgun/proportion_target.smd": {
+      "sha256": "18b2aea9d7baadd18be97db08afa72023ad025371856b5f1c4fe07e9e9b8d716",
+      "bytes": 5004
+    },
+    "portalgun/v_portalgun.qc": {
+      "sha256": "a8ebccb6a7a942b0ccdc8cc422e0758f893fedd402d908b25bc8a21146e4328b",
+      "bytes": 10249
+    },
+    "proportion_basis.smd": {
+      "sha256": "1501aa77db0ebe639d91e553aba574c80c8e2748da2b73b9dd2df2545d5bd630",
+      "bytes": 9664
+    },
+    "proportion_target.smd": {
+      "sha256": "dbd4c33d24b2789b7f1a3caa9546848863c8477a620fe016cecda5586ae72530",
+      "bytes": 9664
+    }
+  }
+}

@@ -1,33 +1,27 @@
 {
-  "design": "existing grey patches and iris recolor; no added bands",
+  "design": "hyena coat; co-op skins recolour the hyena's blue-grey spots/markings (one flat colour in the coat texture) to the package's previous co-op marking colours; blue skin also gets a blue/teal iris, orange keeps the hyena's own orange iris",
   "families": [
     [
-      "eye_l",
-      "eye_r",
-      "eyeliner_head",
-      "fluff",
-      "fluff_head",
-      "fur_blue",
-      "fur_blue_head",
-      "mouth_head",
-      "paws",
-      "teeth_head"
+      "hyena_brows_head",
+      "hyena_coat_blue",
+      "hyena_coat_blue_head",
+      "hyena_eyeliner_head",
+      "hyena_iris_blue_head",
+      "hyena_jewelry_head",
+      "hyena_pads",
+      "hyena_teeth_head"
     ],
     [
-      "eye_l_orange",
-      "eye_r_orange",
-      "eyeliner_head",
-      "fluff",
-      "fluff_head",
-      "fur_orange",
-      "fur_orange_head",
-      "mouth_head",
-      "paws",
-      "teeth_head"
+      "hyena_brows_head",
+      "hyena_coat_orange",
+      "hyena_coat_orange_head",
+      "hyena_eyeliner_head",
+      "hyena_iris_orange_head",
+      "hyena_jewelry_head",
+      "hyena_pads",
+      "hyena_teeth_head"
     ],
     [
-      "silhouette",
-      "silhouette",
       "silhouette",
       "silhouette",
       "silhouette",
@@ -39,60 +33,104 @@
     ],
     [
       "nodraw",
+      "hyena_coat_blue",
       "nodraw",
       "nodraw",
-      "fluff",
-      "nodraw",
-      "fur_blue",
       "nodraw",
       "nodraw",
-      "paws",
+      "hyena_pads",
       "nodraw"
     ],
     [
       "nodraw",
+      "hyena_coat_orange",
       "nodraw",
       "nodraw",
-      "fluff",
-      "nodraw",
-      "fur_orange",
       "nodraw",
       "nodraw",
-      "paws",
+      "hyena_pads",
       "nodraw"
     ]
   ],
   "materials": [
-    "eye_l",
-    "eye_r",
-    "eyeliner_head",
-    "fluff",
-    "fluff_head",
-    "fur_blue",
-    "fur_blue_head",
-    "mouth_head",
-    "paws",
-    "teeth_head"
+    "hyena_brows_head",
+    "hyena_coat_blue",
+    "hyena_coat_blue_head",
+    "hyena_eyeliner_head",
+    "hyena_iris_blue_head",
+    "hyena_jewelry_head",
+    "hyena_pads",
+    "hyena_teeth_head"
   ],
+  "compiled_material_table": [
+    "hyena_brows_head",
+    "hyena_coat_blue",
+    "hyena_coat_blue_head",
+    "hyena_eyeliner_head",
+    "hyena_iris_blue_head",
+    "hyena_jewelry_head",
+    "hyena_pads",
+    "hyena_teeth_head",
+    "hyena_coat_orange",
+    "hyena_coat_orange_head",
+    "hyena_iris_orange_head",
+    "silhouette",
+    "nodraw"
+  ],
+  "hidden_head_materials": [
+    "hyena_brows_head",
+    "hyena_coat_blue_head",
+    "hyena_eyeliner_head",
+    "hyena_iris_blue_head",
+    "hyena_jewelry_head",
+    "hyena_teeth_head"
+  ],
+  "head_region": "faces whose vertices carry >= 50% weight on bip_head and its children (ears, eyes, ponytail, forward), plus all eye, brow, eyeliner and teeth faces",
   "textures": {
+    "own": {
+      "coat": "hyena_body",
+      "iris": "hyena_eyes"
+    },
     "blue": {
-      "fur": "fur_blue_markings",
-      "iris": "iris_blue_markings"
+      "coat": "hyena_body_blue",
+      "iris": "hyena_eyes_blue"
     },
     "orange": {
-      "fur": "fur_orange_markings",
-      "iris": "iris_orange_markings"
+      "coat": "hyena_body_orange",
+      "iris": "hyena_eyes"
     }
   },
-  "hidden_head_materials": [
-    "eye_l",
-    "eye_r",
-    "eyeliner_head",
-    "fluff_head",
-    "fur_blue_head",
-    "mouth_head",
-    "teeth_head"
-  ],
-  "vertices_unchanged": true,
-  "weights_unchanged": true
+  "singleplayer_texture_map": {
+    "hyena_body_blue": "hyena_body",
+    "hyena_body_orange": "hyena_body",
+    "hyena_eyes_blue": "hyena_eyes"
+  },
+  "recolour": {
+    "coat_rgb": [
+      210.0,
+      210.0,
+      210.0
+    ],
+    "marking_rgb": [
+      138.0,
+      143.0,
+      155.0
+    ],
+    "targets_rgb": {
+      "blue": [
+        100.0,
+        140.0,
+        172.0
+      ],
+      "orange": [
+        172.0,
+        124.0,
+        84.0
+      ]
+    },
+    "marking_pixel_fraction": 0.3189067244529724,
+    "method": "per-pixel fraction t of the marking colour along the coat->marking line (anti-aliased edges, residual < 6) or within 22 of the marking colour; new = pixel + t*(target - marking). Base coat, white, pink, black and other regions unchanged.",
+    "iris": "blue skin: orange/brown iris pixels (hue < 50 deg, saturation > 0.3, value > 0.18; soft mask, fraction 0.045 of the eye texture) hue-rotated by +165 deg; saturation and value kept"
+  },
+  "vertices_unchanged_between_skins": true
 }

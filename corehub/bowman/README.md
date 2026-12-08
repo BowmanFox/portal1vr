@@ -1,18 +1,23 @@
-# Bowman models for the 2009 Corehub prototype
+# Hyena models for the 2009 Corehub prototype
 
-Two co-op coats recolor Bowman's existing grey markings blue or warm orange,
-with distinct iris colors. Single-player uses Portal 1 Bowman's original coat
-and eyes with the current mesh improvements. Foot soles have
-continuous UV projections and neutral dark pads, separate from the coat atlas.
-The center pad follows the supplied broad paw-print reference. The latest blue
-foot sculpt is the base for regular mesh edits that soften the outer corners
-and round the middle toe undersides. The middle pair is longer and fuller for
-the requested toony canine proportions, and the two smaller side toes have
-matching reach. Local toe subdivision adds 1,652 vertices with interpolated
-weights. The user's latest saved blue upper-body sculpt is merged into all
-three variants while the finished feet and their UVs stay unchanged.
-The original 137 shape-key entries and their expression offsets are retained;
-no cleanup shape key is added.
+This package replaces the earlier Bowman character with the user's hyena avatar.
+The folder names, profile names (`bowman_coop`, `bowman_singleplayer`), launcher
+names and the material path (`models/bowman_corehub`) are kept as they were, so
+the installer and the VR runtime still find the files where they expect them.
+
+- **Single-player:** the hyena in its own colours. This is the same
+  `player.mdl` as co-op. Only the profile's VMTs point at the
+  original-colour textures.
+- **Co-op blue and co-op orange:** the hyena's light-grey coat
+  (RGB 210,210,210) stays as it is. The darker grey-blue markings
+  (138,143,155) are recoloured to the two colours the Bowman package used:
+  - blue: 100,140,172
+  - orange: 172,124,84
+
+  The orange is fairly brown because it is the old package's colour. For the
+  blue skin, the iris hue is rotated +165° so the eyes read blue. The orange
+  skin keeps the hyena's own orange iris.
+- **Single-player portal gun:** `v_portalgun` with hyena paws.
 
 This package contains the character assets only. The Corehub VR runtime is
 installed separately; see `../RUNTIME.md`. Its `-corehubvr` launchers use these
@@ -21,68 +26,134 @@ profiles.
 ## Install and launch
 
 `Bowman_Corehub_Models.zip` and `package-manifest.json` contain the compiled
-character assets and their checksums. This is an installable asset preview.
+assets and their checksums.
 
-Run `Install.ps1 -GameRoot "C:\path\to\Portal 2 2009 Corehub Overwatch Build"`.
-It verifies the package hashes, backs up overwritten package files, and writes
-only `bowman_coop/`, `bowman_singleplayer/`, and their two launchers under that installation.
+Run `Install.ps1 -GameRoot "C:\path\to\Portal_2_3916_Jul_28_2009\Portal_2\game"`.
+The game root is the folder that contains `hl2.exe`. The installer:
 
-Use **Launch Bowman Co-op.cmd** for the co-op character profile. It starts
-`mp_coop_start` with two player slots. The normal game launch and its original
-`portal2/models/player.*` remain unchanged. All maps deliberately opened inside
-the co-op profile use these models; this is launch-profile isolation, not an
-automatic multiplayer-only model switch in the game DLL.
+- verifies the package hashes
+- backs up any package files it overwrites
+- writes only `bowman_coop/`, `bowman_singleplayer/` and the two launchers
 
-Use **Launch Bowman Single-player.cmd** for the original-colour character.
-Choose New Game or Load Game from the native menu. This profile includes the
-Portal 1 Bowman portal-gun hands rebuilt with Corehub's native compiler.
+The stock `portal2/models/player.*` files are not touched. Both launchers start
+`hl2.exe`.
 
-## Model and physics
+- **Launch Bowman Co-op.cmd** starts `mp_coop_start` with two player slots.
+  Every map opened in that profile uses these models. This works by keeping the
+  profiles separate; the game DLL does not switch models automatically for
+  multiplayer.
+- **Launch Bowman Single-player.cmd** opens the native menu. Choose New Game or
+  Load Game.
 
-- Native version-49 model; 97 bones including all 66 prototype animation bones.
-- Uses the installation's original `models/player_animations.mdl`; no Valve
-  animation binaries are redistributed.
-- Five skin roles: blue, orange, silhouette, blue first-person, orange first-person.
-  First-person roles hide head materials while retaining the torso.
-- Measured Source QC eyeballs, eye attachments, gaze controls, and iris skin swaps.
-- Ragdoll collision mesh and joint constraints compile to `player.phy`.
-- Twelve Source jiggle bones: four tail segments and four per ear, with bounded
-  flex and damping. Compiled procedural records are verified in both Corehub
-  profiles. Portal 1's installed Bowman already has the same twelve records.
-  The main head and neck bones remain animated, not spring driven.
+## Model
 
-The animation proportion layer changes translations only. Applying the fitting
-rotation again on top of native animations twisted the arms. Blender edit bones
-are now created with explicit heads/tails/roll and checked against exported axes.
-The original matching vertices verify symmetric skeleton weights. The user's
-latest sculpt has small left/right foot differences, which are preserved. Both
-co-op variants use the same mesh, shape keys and UVs.
+- **Format:** native version-49 `player.mdl`/`.vvd`/`.dx90.vtx`/`.phy`, built
+  with the prototype's own `bin/studiomdl.exe`.
+- **Skeleton:** the same 97 bones as the Bowman build. Names, parents and order
+  are identical, and the 66 prototype animation bones are included. Attachment
+  and sequence names are also unchanged (attachment positions were refitted).
+- **Animations:** the model uses the installation's own
+  `models/player_animations.mdl`. No Valve animation binaries are redistributed.
+- **Fitting:** the bones are moved to the hyena's joints. The
+  `bowman_proportions` delta layer changes bone translations only, as before.
+- **Mesh:** full resolution, with no decimation or subdivision: 38,573 vertices,
+  59,052 polygons, 68,483 triangles, in five `$body` parts.
+- **Weights:** limited to 3 bones per vertex. The limit changed 11,556 vertices,
+  removing a mean of 0.7% and at most 18% of a vertex's weight.
+- **Skin roles:**
 
-## Source and validation
+  | Skin | Role |
+  |---|---|
+  | 0 | blue |
+  | 1 | orange |
+  | 2 | silhouette |
+  | 3 | blue first-person |
+  | 4 | orange first-person |
 
-`source/Bowman_Corehub_Models.blend` contains all three saved character scenes. Back it up
-before editing. The QC and SMD files are the exact inputs used for this package.
-The native model was rebuilt with the prototype's own compiler. A portable build
-entry point is still pending. Python 3 and the x86 Windows SDK debugger (`cdb.exe`)
-were used. The compiler's
-old CPU-count limit is adjusted in its own process after signature verification;
-no game binary is patched on disk.
+  The first-person skins hide every `*_head` material: head fur, eyes, brows,
+  eyeliner, teeth and jewellery. A face counts as head when its average weight
+  on the head bones is at least 0.5. When the head is hidden, the neck ruff and
+  mane edge are still visible.
+- **Eyes:** there are no QC eyeballs, eye flexes or gaze controls. The hyena's
+  eyes are textured geometry on `bip_head`. The `eyes`, `lefteye` and
+  `righteye` attachments and `$eyeposition` were measured on the hyena's eyes.
+- **Shape keys:** the source avatar's 111 shape keys were all at 0, so none were
+  baked. No flexes or VTA files are exported.
+- **Jiggle bones:** the same twelve Source jiggle bones, with lengths re-measured
+  on the hyena:
+  - four tail segments
+  - four per ear (`Ear.X`, `.002`, `.001`, `.003`)
+
+  The tip of each ear is shared between `.001` and `.003`.
+- **Physics:** `player.phy` has 17 convex hulls built from the hyena mesh. The
+  `spring_*` bones have no hull, as in the Bowman build, so the compiler ignores
+  their joint constraints.
+- **Single-player `v_portalgun`:** the same 45 bones and 12 sequences, with the
+  hyena forearm and paw in place of Bowman's.
+
+## Source
+
+`source/` holds the exact inputs used for this package:
+
+- `player.qc`
+- `hyena_part_00..04.smd`
+- `hyena_physics.smd`
+- `proportion_basis.smd` and `proportion_target.smd`
+- `portalgun/` (`v_portalgun.qc`, `hyena_view.smd`, proportion SMDs)
+- `Hyena_Corehub_Models.blend`
+
+The blend has scenes for co-op blue, co-op orange, single-player, the portal-gun
+hands and the opening (bare) hands. Its textures are packed into the file.
+`v_portalgun.qc` also needs the stock portal-gun animation SMDs
+(`v_portalgun_anims/`), which are not in this repository.
+
+`source/Bowman_Corehub_Models.blend` is the previous Bowman source. It is kept
+for reference only and is not used by this package.
+
+The build scripts are not in this repository yet. They are the conversion from
+the hyena `.blend`, texture recolour, `vtex`, compile, audit and render checks.
+Python 3 and the x86 Windows SDK debugger (`cdb.exe`) were used.
+`studiomdl`/`vtex` hit an old CPU-count limit, which is adjusted inside their
+own process after a signature check. No game binary is patched on disk.
 
 `package.py --compiled-models PATH --materials PATH --skin-audit PATH` rebuilds
-the ZIP from compiled `player.*` components, the custom material directory, and
-the skin-family audit. It checks component compatibility and includes only the
-materials and textures referenced by those skin families.
+the ZIP. It takes:
 
-The editable bodies contain 137 original shape-key entries, including Basis.
-These were recovered from the Portal 1 authoring avatar using its original UV
-correspondences, interpolated symmetry-cut vertices and mirrored expressions.
-Their offsets are added to the current sculpt. Shape keys are retained in the
-Blender source; facial VTA/DMX flex animation is **not yet exported to Source**.
-The compiled model retains the QC eyeballs and native skeletal animations.
+- the compiled `player.*` and `weapons/v_portalgun.*`
+- the custom material directory
+- `validation/coop-skin-audit.json`
 
-The Blender previews are in `previews/`. Geometry/weight and skin audits are in
-`validation/`; `torso-merge-audit.json` identifies the final merged source,
-and `sculpt-export-audit.json` links that source to the QC/SMD build inputs.
-Earlier intermediate checks are retained under `validation/previous/`.
-Compilation and previews do not establish live Pico compatibility,
-two-player behavior, or correct behavior of every co-op taunt.
+It includes only the materials and textures that the models reference. It also
+writes the single-player VMTs with the original-colour textures.
+
+## Validation
+
+`validation/`:
+
+| File | Contents |
+|---|---|
+| `compiled-coop-audit.json`, `singleplayer-weapon-audit.json` | the compiled models: bones, sequences, materials, skins |
+| `coop-rig-audit.json` | the hyena-to-Corehub bone mapping, bind checks, and the old-vs-new skeleton comparison |
+| `coop-skin-audit.json` | skin families and recolour |
+| `texture-audit.json` | texture build and VTF round-trip |
+| `jiggle-audit.json` | compiled jiggle records |
+| `hyena-export-audit.json` | source file hashes, mesh and weight statistics |
+| `install-result.json` | test install into the build 3916 game folder |
+
+The Bowman-era audits are kept in `validation/previous/`. The images in
+`previews/` are Blender renders. `compiled-skeleton-test-pose.png` is the
+exported mesh skinned in a test pose on the compiled bone table.
+
+## Not verified
+
+- The models have **not been seen in the running game**. That includes hlmv,
+  single-player, two-player co-op and the VR runtime.
+- How the stock prototype animations look on the hyena's proportions is
+  untested. The feet and paws may not meet the floor or the gun exactly.
+- **VR runtime bare hands:** the runtime's `models/weapons/v_hands` in
+  `../runtime-assets` is still the Bowman hand and uses the material `fur`. This
+  package no longer ships `fur.vmt`, so those hands will show a missing
+  material. Before this change, `fur.vmt` was shipped only in the single-player
+  profile. A hyena `v_hands` with the same 43 bones and 3 sequences, using
+  `hyena_body`/`hyena_pads`, was compiled alongside this package but is not
+  installed by it.

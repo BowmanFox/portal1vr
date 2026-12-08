@@ -1,24 +1,25 @@
 {
   "kind": "corehub-native-character-assets",
+  "character": "hyena",
   "vr_runtime_included": false,
-  "model_checksum": 1320713534,
-  "singleplayer_weapon_checksum": 187570092,
-  "package_sha256": "72d502c3fa2838cb2622f902a326022d11c603728a9138952154fa14fb75625b",
+  "model_checksum": 2922689226,
+  "singleplayer_weapon_checksum": 2468394421,
+  "package_sha256": "425a395925f4d617d7219690dfb04825baff7e523381a411173e0984b37a7368",
   "files": [
     {
       "path": "Launch Bowman Co-op.cmd",
-      "sha256": "678835df2691e84b18e9df7cc4a89c6301221f598747a27b8ae2f16479aecfcb",
-      "bytes": 190
+      "sha256": "51ecdcb7e4a970e650ce86cca666db6e5db0d67bc7aef04a3d626efc5326af73",
+      "bytes": 185
     },
     {
       "path": "Launch Bowman Single-player.cmd",
-      "sha256": "670e65cde9469109ffc480a1c4d8402ae96597c5ccef217cdfe5deb0583b91b1",
-      "bytes": 179
+      "sha256": "10c090fa117f865ee4402269c51cc1bfb09a20cf6918c50b8111ae8e6334e2c4",
+      "bytes": 174
     },
     {
       "path": "bowman_coop/README.txt",
-      "sha256": "5773b34f10f0e790e7eb41d98ab93726d3e94cf4ea311730d74df118769a3db1",
-      "bytes": 474
+      "sha256": "31044913c9a55db0c77da7b823c1563a26abcad704e590f77481ae27ef5bed27",
+      "bytes": 514
     },
     {
       "path": "bowman_coop/gameinfo.txt",
@@ -26,124 +27,129 @@
       "bytes": 301
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eye_l.vmt",
-      "sha256": "ae9220b2ea771548e431daf308b89eac3ef27d025e806469b72b2a7aaf2a6edf",
-      "bytes": 152
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_body.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eye_l_orange.vmt",
-      "sha256": "bc118c0c3797763405fc5722684138e167e1397c22ca292c16acae1212ecf585",
-      "bytes": 154
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_body.vtf",
+      "sha256": "2220b3fb524f0dc318d1a49cb3bc039a2d3e60c577602d02d93e0b7deaa6412a",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eye_r.vmt",
-      "sha256": "ae9220b2ea771548e431daf308b89eac3ef27d025e806469b72b2a7aaf2a6edf",
-      "bytes": 152
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_body_blue.vtf",
+      "sha256": "d93715acf0537484983a076c8b71af3307b0402bdb1051cf07ceb9ba5d36a8fd",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eye_r_orange.vmt",
-      "sha256": "bc118c0c3797763405fc5722684138e167e1397c22ca292c16acae1212ecf585",
-      "bytes": 154
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_body_orange.vtf",
+      "sha256": "6e786a817bcba325ed3643c1a3b86dca8ca4d539399e50c7e7312a25dba89de7",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eyeliner.vtf",
-      "sha256": "35218a8a0d72d5e53150355869f2ee8119ad3a97db22b819c1b2af4ba7df9dc1",
-      "bytes": 1444
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_brows.vtf",
+      "sha256": "6c20694894bc8e6a30dae7477e303a7a80a49ee62fe2c6fe16e82f9291fce6a8",
+      "bytes": 416
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/eyeliner_head.vmt",
-      "sha256": "96f6c0be04d7169518ca94bacf414796947272ea7436ffdb5dca5ff57ecf547f",
-      "bytes": 128
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_brows_head.vmt",
+      "sha256": "38c36338f971493a56d8fc873d01432892ddd03e2e6c4f19944655a65e21d14b",
+      "bytes": 131
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fluff.vmt",
-      "sha256": "5c7e526c6e5cedc4144e86267e014428cf03e1292296cb7a9e1c2ae6492a70a4",
-      "bytes": 125
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_coat_blue.vmt",
+      "sha256": "2be1cb303ed0ffa96415f91f455c15237491fdbd31354b73a3abc2a91161e243",
+      "bytes": 135
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fluff.vtf",
-      "sha256": "abd29f6b4a7233999bc79f909055d0c437259179f20d857777ac787c263dc9f2",
-      "bytes": 1444
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_coat_blue_head.vmt",
+      "sha256": "2be1cb303ed0ffa96415f91f455c15237491fdbd31354b73a3abc2a91161e243",
+      "bytes": 135
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fluff_head.vmt",
-      "sha256": "5c7e526c6e5cedc4144e86267e014428cf03e1292296cb7a9e1c2ae6492a70a4",
-      "bytes": 125
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_coat_orange.vmt",
+      "sha256": "7e93ab8ce0d0497fe76087bad17c594a1172de61fc5acfd4d7972d18d855cb71",
+      "bytes": 137
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur.vtf",
-      "sha256": "9152f95ccc8f4f617ba1e5e51c2d3b16ada5d6048fdee85b319b3f3721d0ce0c",
-      "bytes": 5592664
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_coat_orange_head.vmt",
+      "sha256": "7e93ab8ce0d0497fe76087bad17c594a1172de61fc5acfd4d7972d18d855cb71",
+      "bytes": 137
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_blue.vmt",
-      "sha256": "bb36e765e703d8211efedfd4d80a7133b9bc535c5223c3a68d7ac9a7eed1b31d",
-      "bytes": 121
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_eyeliner.vtf",
+      "sha256": "2a967f66a5424c2046c659c52b420e270d43361196d8f700a2f62d741bf44d35",
+      "bytes": 416
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_blue_head.vmt",
-      "sha256": "bb36e765e703d8211efedfd4d80a7133b9bc535c5223c3a68d7ac9a7eed1b31d",
-      "bytes": 121
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_eyeliner_head.vmt",
+      "sha256": "98d1e64d0b758f119c8b8ae789395d81c796955f7aa761a0856231cc71ed3aff",
+      "bytes": 134
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_blue_markings.vtf",
-      "sha256": "c9f8342f7021fbcdf019c4f9e906def282bcbb7dc15c16af0b46ec725ac7b73d",
-      "bytes": 22369700
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_eyes.vtf",
+      "sha256": "f740cdae5212b66300e0b6808c3f2ce0f7c849f85b94c1eb56330a806f60ad37",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_orange.vmt",
-      "sha256": "af21712cc69632a20d8248cd88a4a08c4fa6309aded4fd007a37442d0435dfcf",
-      "bytes": 123
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_eyes_blue.vtf",
+      "sha256": "d914f399d33a2439d92c5900991d658e5b7dbdd5f504e45191ce015fa3d74963",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_orange_head.vmt",
-      "sha256": "af21712cc69632a20d8248cd88a4a08c4fa6309aded4fd007a37442d0435dfcf",
-      "bytes": 123
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_iris_blue_head.vmt",
+      "sha256": "5e65d0e69614e701ea041967037de16586a22e1e11971f035547441fbbbfc0a7",
+      "bytes": 135
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/fur_orange_markings.vtf",
-      "sha256": "c12e304dd24b1cc9a30a7cdc1a931e9324808bff2a462f5269980a0543299edd",
-      "bytes": 22369700
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_iris_orange_head.vmt",
+      "sha256": "335dea9fb9f411997153f0d5938176f543f11d928997fd015fd5c4fc02749cb3",
+      "bytes": 130
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/iris_blue_markings.vtf",
-      "sha256": "ff96e3c77fb8c9efb7b4a775f852679ebbbebdc2247444aabdfd22efef9905b0",
-      "bytes": 22369700
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_jewelry.vtf",
+      "sha256": "8ed35cd70131ed3fa2cae53eab8170ee74d58d99b245fe676b5dc2f93cf82cc5",
+      "bytes": 416
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/iris_orange_markings.vtf",
-      "sha256": "c01858002dab24598cf316031b3d068371945bd8b710bfdd6b5815b6bdb7c92b",
-      "bytes": 22369700
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_jewelry_head.vmt",
+      "sha256": "55366e1ddc12a0aebf4b9c25cc69dffe30bbfe4aa80e89cc89ad977b6a422807",
+      "bytes": 133
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/mouth.vtf",
-      "sha256": "c562d925b3f611366f202edb50b00788109747d4a30f36bd0cce1928dab46bfe",
-      "bytes": 1444
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_pads.vmt",
+      "sha256": "688939f22c4bcf9dd2c5c79f19e419a638ddef722043f2127df7ca5c9196cbe2",
+      "bytes": 185
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/mouth_head.vmt",
-      "sha256": "b3bfe3190539373555810e9d6db1936408f1940307c9a701d1d22fb50b939de1",
-      "bytes": 125
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_pads.vtf",
+      "sha256": "9d182ae45ab29e89a98eb9472d9b1c1c8695402d6badb89eff228d3a981f43ba",
+      "bytes": 416
+    },
+    {
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_pads_normal.vtf",
+      "sha256": "70edc5e19ec4fb6bead2d0ce8ab98131697ca724236ad6c62c93e7f013728239",
+      "bytes": 2796448
+    },
+    {
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_teeth.vtf",
+      "sha256": "839fb1a281dd5e82e98ea415d83812b040ecd35d504374d9a1cc5273abbcf881",
+      "bytes": 416
+    },
+    {
+      "path": "bowman_coop/materials/models/bowman_corehub/hyena_teeth_head.vmt",
+      "sha256": "6770e6ec82fa0d75e5bb75ccae131cc6098278f7968b9afcbb48091befcba105",
+      "bytes": 131
     },
     {
       "path": "bowman_coop/materials/models/bowman_corehub/nodraw.vmt",
-      "sha256": "b80045f6fcffbbe274c67884246507c24ff3bed412e5ee64395e69b041d8c2bb",
-      "bytes": 82
+      "sha256": "cab36bf5bd9d12357942f2484dc11f92f6208820a1fe75804e374ead6ac2d82a",
+      "bytes": 86
     },
     {
       "path": "bowman_coop/materials/models/bowman_corehub/outline.vtf",
-      "sha256": "829b260298264d529dcc74d5975a445d1a2dee1448955ac97fd9d5284a1400b9",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_coop/materials/models/bowman_corehub/paws.vmt",
-      "sha256": "347e5ce5e289e53151e41d90bbd5c390c0e937e33cf0ec26c2b747a03b310457",
-      "bytes": 108
-    },
-    {
-      "path": "bowman_coop/materials/models/bowman_corehub/paws.vtf",
-      "sha256": "3988f967004a0198b94991e50c0e588a39fdcc311119332adfac9f35a1d2d53d",
-      "bytes": 22369700
+      "sha256": "6c20694894bc8e6a30dae7477e303a7a80a49ee62fe2c6fe16e82f9291fce6a8",
+      "bytes": 416
     },
     {
       "path": "bowman_coop/materials/models/bowman_corehub/silhouette.vmt",
@@ -151,49 +157,39 @@
       "bytes": 99
     },
     {
-      "path": "bowman_coop/materials/models/bowman_corehub/teeth.vtf",
-      "sha256": "abd29f6b4a7233999bc79f909055d0c437259179f20d857777ac787c263dc9f2",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_coop/materials/models/bowman_corehub/teeth_head.vmt",
-      "sha256": "a83652b067dd826f6f1069f0378555806cd3a3168590212eaf053f26fafefca9",
-      "bytes": 125
-    },
-    {
       "path": "bowman_coop/models/player.dx80.vtx",
-      "sha256": "d77e859dde6d6ff15cf4f3ab9beb89ada7d966881930a6d59916d5651be5a862",
-      "bytes": 764615
+      "sha256": "5db18acfe4bd97f17fc4b9ee69ed3358a0b4e5df71ae9a6997f97f00f881edd4",
+      "bytes": 782439
     },
     {
       "path": "bowman_coop/models/player.dx90.vtx",
-      "sha256": "e0682a66d30e2992ad8bd85c11f9a8cd6e50b3163d2e6f53da835e649ad65d27",
-      "bytes": 759735
+      "sha256": "1bbd3a94bb74ed3097984dd5b78d717a64104587b8af9650fa740a14ee0485bc",
+      "bytes": 778339
     },
     {
       "path": "bowman_coop/models/player.mdl",
-      "sha256": "68182ff7e54854a243d4233b26eb9a9a193d8d37b3180ab2a0775fce227e1055",
-      "bytes": 53316
+      "sha256": "8d81a9c48b083b6273675513a5b15af5da63e288871bfd7802fdbfb27fc63431",
+      "bytes": 52540
     },
     {
       "path": "bowman_coop/models/player.phy",
-      "sha256": "088f8fdbc25e0a0a5ac6e24a69f35810168358f227bc720ac69ed7ab7f745766",
-      "bytes": 27580
+      "sha256": "3064cd84ee9e46c3bbdb5e87249b598d5c0086e30a8b8bec728b7de428f6f0c3",
+      "bytes": 55009
     },
     {
       "path": "bowman_coop/models/player.sw.vtx",
-      "sha256": "76a5233691beec8a7ffc242deabc3ee28300b42d1101deed44a643749dfd7fdf",
-      "bytes": 757794
+      "sha256": "83d04ed9e88d160ac66ec6d9d54fa0b2f8e9ad60e58064ba2df3dd0d1e81bc04",
+      "bytes": 777451
     },
     {
       "path": "bowman_coop/models/player.vvd",
-      "sha256": "944bb44d451ccc13137b5cb3b5833533107550e4783ca50f437ac78d80fc6c58",
-      "bytes": 2436800
+      "sha256": "b70be655380d2071c81b86b6b6116764e1380c27a68f7da4734c9a9225389054",
+      "bytes": 2598784
     },
     {
       "path": "bowman_singleplayer/README.txt",
-      "sha256": "7b73c219f8e359bd0438678a4c4bb7e921351850ac9401b7e3a96374cfc8e1d0",
-      "bytes": 293
+      "sha256": "709935051c99405398e304b3fc44b86f8e7e1a8ff13c0d321899d62287a5c8c3",
+      "bytes": 295
     },
     {
       "path": "bowman_singleplayer/gameinfo.txt",
@@ -201,114 +197,114 @@
       "bytes": 303
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eye_l.vmt",
-      "sha256": "99a76ea9423657d55a981a62912621d7e2933c84ae7612c53a629e0bfedfb964",
-      "bytes": 138
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_body.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eye_l_orange.vmt",
-      "sha256": "99a76ea9423657d55a981a62912621d7e2933c84ae7612c53a629e0bfedfb964",
-      "bytes": 138
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_body.vtf",
+      "sha256": "2220b3fb524f0dc318d1a49cb3bc039a2d3e60c577602d02d93e0b7deaa6412a",
+      "bytes": 11185056
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eye_r.vmt",
-      "sha256": "99a76ea9423657d55a981a62912621d7e2933c84ae7612c53a629e0bfedfb964",
-      "bytes": 138
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_brows.vtf",
+      "sha256": "6c20694894bc8e6a30dae7477e303a7a80a49ee62fe2c6fe16e82f9291fce6a8",
+      "bytes": 416
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eye_r_orange.vmt",
-      "sha256": "99a76ea9423657d55a981a62912621d7e2933c84ae7612c53a629e0bfedfb964",
-      "bytes": 138
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_brows_head.vmt",
+      "sha256": "38c36338f971493a56d8fc873d01432892ddd03e2e6c4f19944655a65e21d14b",
+      "bytes": 131
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eyeliner.vtf",
-      "sha256": "35218a8a0d72d5e53150355869f2ee8119ad3a97db22b819c1b2af4ba7df9dc1",
-      "bytes": 1444
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_coat_blue.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eyeliner_head.vmt",
-      "sha256": "96f6c0be04d7169518ca94bacf414796947272ea7436ffdb5dca5ff57ecf547f",
-      "bytes": 128
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_coat_blue_head.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/eyes.vtf",
-      "sha256": "b4ac7cc94f96bca90ef29d26c1ff6080954aae82e19faba08c8a6a5f90bb1945",
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_coat_orange.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_coat_orange_head.vmt",
+      "sha256": "9f611e3eb2320e8c17fe86fa33ef2b729662e868ac080454849e32f62ec29110",
+      "bytes": 130
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_eyeliner.vtf",
+      "sha256": "2a967f66a5424c2046c659c52b420e270d43361196d8f700a2f62d741bf44d35",
+      "bytes": 416
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_eyeliner_head.vmt",
+      "sha256": "98d1e64d0b758f119c8b8ae789395d81c796955f7aa761a0856231cc71ed3aff",
+      "bytes": 134
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_eyes.vtf",
+      "sha256": "f740cdae5212b66300e0b6808c3f2ce0f7c849f85b94c1eb56330a806f60ad37",
+      "bytes": 11185056
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_iris_blue_head.vmt",
+      "sha256": "335dea9fb9f411997153f0d5938176f543f11d928997fd015fd5c4fc02749cb3",
+      "bytes": 130
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_iris_orange_head.vmt",
+      "sha256": "335dea9fb9f411997153f0d5938176f543f11d928997fd015fd5c4fc02749cb3",
+      "bytes": 130
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_jewelry.vtf",
+      "sha256": "8ed35cd70131ed3fa2cae53eab8170ee74d58d99b245fe676b5dc2f93cf82cc5",
+      "bytes": 416
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_jewelry_head.vmt",
+      "sha256": "55366e1ddc12a0aebf4b9c25cc69dffe30bbfe4aa80e89cc89ad977b6a422807",
+      "bytes": 133
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_pads.vmt",
+      "sha256": "688939f22c4bcf9dd2c5c79f19e419a638ddef722043f2127df7ca5c9196cbe2",
+      "bytes": 185
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_pads.vtf",
+      "sha256": "9d182ae45ab29e89a98eb9472d9b1c1c8695402d6badb89eff228d3a981f43ba",
+      "bytes": 416
+    },
+    {
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_pads_normal.vtf",
+      "sha256": "70edc5e19ec4fb6bead2d0ce8ab98131697ca724236ad6c62c93e7f013728239",
       "bytes": 2796448
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fluff.vmt",
-      "sha256": "5c7e526c6e5cedc4144e86267e014428cf03e1292296cb7a9e1c2ae6492a70a4",
-      "bytes": 125
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_teeth.vtf",
+      "sha256": "839fb1a281dd5e82e98ea415d83812b040ecd35d504374d9a1cc5273abbcf881",
+      "bytes": 416
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fluff.vtf",
-      "sha256": "abd29f6b4a7233999bc79f909055d0c437259179f20d857777ac787c263dc9f2",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fluff_head.vmt",
-      "sha256": "5c7e526c6e5cedc4144e86267e014428cf03e1292296cb7a9e1c2ae6492a70a4",
-      "bytes": 125
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur.vmt",
-      "sha256": "59544cf09fe6c49fdfb4e058c27b3a54532e3eeef225cdcb7ea055a80155ac4c",
-      "bytes": 123
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur.vtf",
-      "sha256": "9152f95ccc8f4f617ba1e5e51c2d3b16ada5d6048fdee85b319b3f3721d0ce0c",
-      "bytes": 5592664
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur_blue.vmt",
-      "sha256": "174ad90273943ac43ba8998276535bb8279e9a1d037818d396222611f8d60f85",
-      "bytes": 107
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur_blue_head.vmt",
-      "sha256": "174ad90273943ac43ba8998276535bb8279e9a1d037818d396222611f8d60f85",
-      "bytes": 107
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur_orange.vmt",
-      "sha256": "174ad90273943ac43ba8998276535bb8279e9a1d037818d396222611f8d60f85",
-      "bytes": 107
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/fur_orange_head.vmt",
-      "sha256": "174ad90273943ac43ba8998276535bb8279e9a1d037818d396222611f8d60f85",
-      "bytes": 107
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/mouth.vtf",
-      "sha256": "c562d925b3f611366f202edb50b00788109747d4a30f36bd0cce1928dab46bfe",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/mouth_head.vmt",
-      "sha256": "b3bfe3190539373555810e9d6db1936408f1940307c9a701d1d22fb50b939de1",
-      "bytes": 125
+      "path": "bowman_singleplayer/materials/models/bowman_corehub/hyena_teeth_head.vmt",
+      "sha256": "6770e6ec82fa0d75e5bb75ccae131cc6098278f7968b9afcbb48091befcba105",
+      "bytes": 131
     },
     {
       "path": "bowman_singleplayer/materials/models/bowman_corehub/nodraw.vmt",
-      "sha256": "b80045f6fcffbbe274c67884246507c24ff3bed412e5ee64395e69b041d8c2bb",
-      "bytes": 82
+      "sha256": "cab36bf5bd9d12357942f2484dc11f92f6208820a1fe75804e374ead6ac2d82a",
+      "bytes": 86
     },
     {
       "path": "bowman_singleplayer/materials/models/bowman_corehub/outline.vtf",
-      "sha256": "829b260298264d529dcc74d5975a445d1a2dee1448955ac97fd9d5284a1400b9",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/paws.vmt",
-      "sha256": "347e5ce5e289e53151e41d90bbd5c390c0e937e33cf0ec26c2b747a03b310457",
-      "bytes": 108
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/paws.vtf",
-      "sha256": "3988f967004a0198b94991e50c0e588a39fdcc311119332adfac9f35a1d2d53d",
-      "bytes": 22369700
+      "sha256": "6c20694894bc8e6a30dae7477e303a7a80a49ee62fe2c6fe16e82f9291fce6a8",
+      "bytes": 416
     },
     {
       "path": "bowman_singleplayer/materials/models/bowman_corehub/silhouette.vmt",
@@ -316,69 +312,59 @@
       "bytes": 99
     },
     {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/teeth.vtf",
-      "sha256": "abd29f6b4a7233999bc79f909055d0c437259179f20d857777ac787c263dc9f2",
-      "bytes": 1444
-    },
-    {
-      "path": "bowman_singleplayer/materials/models/bowman_corehub/teeth_head.vmt",
-      "sha256": "a83652b067dd826f6f1069f0378555806cd3a3168590212eaf053f26fafefca9",
-      "bytes": 125
-    },
-    {
       "path": "bowman_singleplayer/models/player.dx80.vtx",
-      "sha256": "d77e859dde6d6ff15cf4f3ab9beb89ada7d966881930a6d59916d5651be5a862",
-      "bytes": 764615
+      "sha256": "5db18acfe4bd97f17fc4b9ee69ed3358a0b4e5df71ae9a6997f97f00f881edd4",
+      "bytes": 782439
     },
     {
       "path": "bowman_singleplayer/models/player.dx90.vtx",
-      "sha256": "e0682a66d30e2992ad8bd85c11f9a8cd6e50b3163d2e6f53da835e649ad65d27",
-      "bytes": 759735
+      "sha256": "1bbd3a94bb74ed3097984dd5b78d717a64104587b8af9650fa740a14ee0485bc",
+      "bytes": 778339
     },
     {
       "path": "bowman_singleplayer/models/player.mdl",
-      "sha256": "68182ff7e54854a243d4233b26eb9a9a193d8d37b3180ab2a0775fce227e1055",
-      "bytes": 53316
+      "sha256": "8d81a9c48b083b6273675513a5b15af5da63e288871bfd7802fdbfb27fc63431",
+      "bytes": 52540
     },
     {
       "path": "bowman_singleplayer/models/player.phy",
-      "sha256": "088f8fdbc25e0a0a5ac6e24a69f35810168358f227bc720ac69ed7ab7f745766",
-      "bytes": 27580
+      "sha256": "3064cd84ee9e46c3bbdb5e87249b598d5c0086e30a8b8bec728b7de428f6f0c3",
+      "bytes": 55009
     },
     {
       "path": "bowman_singleplayer/models/player.sw.vtx",
-      "sha256": "76a5233691beec8a7ffc242deabc3ee28300b42d1101deed44a643749dfd7fdf",
-      "bytes": 757794
+      "sha256": "83d04ed9e88d160ac66ec6d9d54fa0b2f8e9ad60e58064ba2df3dd0d1e81bc04",
+      "bytes": 777451
     },
     {
       "path": "bowman_singleplayer/models/player.vvd",
-      "sha256": "944bb44d451ccc13137b5cb3b5833533107550e4783ca50f437ac78d80fc6c58",
-      "bytes": 2436800
+      "sha256": "b70be655380d2071c81b86b6b6116764e1380c27a68f7da4734c9a9225389054",
+      "bytes": 2598784
     },
     {
       "path": "bowman_singleplayer/models/weapons/v_portalgun.dx80.vtx",
-      "sha256": "30ce1c65d432d2397d278ea7eea1a88f72a5cc135273dce74397a4645b8a4c33",
-      "bytes": 155925
+      "sha256": "64dcacb21005dae6f786fff34c3fdc567539bb256fd46e5fa618e53e10a352f7",
+      "bytes": 171707
     },
     {
       "path": "bowman_singleplayer/models/weapons/v_portalgun.dx90.vtx",
-      "sha256": "7a7a4eda9c2ded8a971fd7bef2634e1bc17535e8c8915e877d19ead294f886bd",
-      "bytes": 155874
+      "sha256": "f105517be0d389aca28528e6ac6c5f541d17fdd3f81e8ab357862ece201c7fd1",
+      "bytes": 171656
     },
     {
       "path": "bowman_singleplayer/models/weapons/v_portalgun.mdl",
-      "sha256": "82d325f43e53ff8ef58d44f0dc0cf7491d37207398783361175f14b287b8042e",
-      "bytes": 37320
+      "sha256": "92a2c7f992c437827d8702bd2531c1960b3a6b811de7c46f074b7eea9b1dbca8",
+      "bytes": 37340
     },
     {
       "path": "bowman_singleplayer/models/weapons/v_portalgun.sw.vtx",
-      "sha256": "49b7d08fc16bf8ebfa81c81f069439f32699c7ce96afcaf09d734ee3d4a52b62",
-      "bytes": 155562
+      "sha256": "630477348f602e7d7d0da6915229adcdb915e8dc7b8cfb2bc8eff38b6ff9cb43",
+      "bytes": 171296
     },
     {
       "path": "bowman_singleplayer/models/weapons/v_portalgun.vvd",
-      "sha256": "d4be6a9a5f71d9079c6bf70ee469267a51d7eab22e7fcf9161ab43f2621399bb",
-      "bytes": 618752
+      "sha256": "cc05ecc84bf5a03dd6527a89ab40c8ac9a826f86360a44ed992da0020e0c942f",
+      "bytes": 671680
     }
   ]
 }

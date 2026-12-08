@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$GameRoot)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath $GameRoot).Path
-if (-not (Test-Path -LiteralPath (Join-Path $root 'hl2.wrap.exe'))) { throw 'Select the 2009 Corehub installation root.' }
+if (-not (Test-Path -LiteralPath (Join-Path $root 'hl2.exe')) -or -not (Test-Path -LiteralPath (Join-Path $root 'portal2\bin\Client.dll'))) { throw 'Select the 2009 Corehub game folder (the one containing hl2.exe).' }
 $package=Join-Path $PSScriptRoot 'Bowman_Corehub_Models.zip'
 $manifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'package-manifest.json') -Raw | ConvertFrom-Json
 if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $manifest.package_sha256) {throw 'Package checksum mismatch.'}

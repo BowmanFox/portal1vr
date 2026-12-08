@@ -1,0 +1,87 @@
+{
+ "coat_rgb": [
+  210.0,
+  210.0,
+  210.0
+ ],
+ "marking_rgb": [
+  138.0,
+  143.0,
+  155.0
+ ],
+ "marking_pixel_fraction": 0.3189067244529724,
+ "targets": {
+  "blue": [
+   100.0,
+   140.0,
+   172.0
+  ],
+  "orange": [
+   172.0,
+   124.0,
+   84.0
+  ]
+ },
+ "iris_pixel_fraction": 0.04542428255081177,
+ "vtex": {
+  "hyena_body": true,
+  "hyena_body_blue": true,
+  "hyena_body_orange": true,
+  "hyena_brows": true,
+  "hyena_eyeliner": true,
+  "hyena_eyes": true,
+  "hyena_eyes_blue": true,
+  "hyena_jewelry": true,
+  "hyena_pads": true,
+  "hyena_pads_normal": true,
+  "hyena_teeth": true,
+  "outline": true
+ },
+ "vtf_round_trip": {
+  "hyena_body": {
+   "vtf_version": "7.5",
+   "format": "DXT1",
+   "size": [
+    4096,
+    4096
+   ],
+   "mean_abs_error_vs_png": 0.514
+  },
+  "hyena_body_blue": {
+   "vtf_version": "7.5",
+   "format": "DXT1",
+   "size": [
+    4096,
+    4096
+   ],
+   "mean_abs_error_vs_png": 0.514
+  },
+  "hyena_body_orange": {
+   "vtf_version": "7.5",
+   "format": "DXT1",
+   "size": [
+    4096,
+    4096
+   ],
+   "mean_abs_error_vs_png": 0.464
+  },
+  "hyena_eyes": {
+   "vtf_version": "7.5",
+   "format": "DXT1",
+   "size": [
+    4096,
+    4096
+   ],
+   "mean_abs_error_vs_png": 1.015
+  },
+  "hyena_eyes_blue": {
+   "vtf_version": "7.5",
+   "format": "DXT1",
+   "size": [
+    4096,
+    4096
+   ],
+   "mean_abs_error_vs_png": 1.029
+  }
+ }
+}

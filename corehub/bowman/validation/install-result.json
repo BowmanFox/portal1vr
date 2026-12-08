@@ -1,0 +1,14 @@
+{
+  "game_root": "C:\\Users\\Bowman\\Downloads\\Portal_2_3916_Jul_28_2009\\Portal_2\\game",
+  "command": "Install.ps1 -GameRoot \"C:\\Users\\Bowman\\Downloads\\Portal_2_3916_Jul_28_2009\\Portal_2\\game\"",
+  "date": "2026-12-08",
+  "package_sha256": "425a395925f4d617d7219690dfb04825baff7e523381a411173e0984b37a7368",
+  "files_in_manifest": 72,
+  "installed_files_matching_manifest": 72,
+  "backups_made": 0,
+  "backup_reason": "no pre-existing files at the target paths",
+  "stock_portal2_models_player_mdl_sha256": "b8f88bf157eae933e8e1eae4af33052543563a78a8a589fedd90672ca15d3740",
+  "stock_player_mdl_unchanged": true,
+  "game_launched": false,
+  "in_game_verified": false
+}
