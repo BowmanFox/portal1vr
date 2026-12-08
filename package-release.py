@@ -1,4 +1,4 @@
-"""Package a built x86 runtime and the compiled Bowman avatar for installation."""
+"""Package a built x86 runtime and the compiled hyena avatar for installation."""
 from pathlib import Path
 import argparse,hashlib,json,zipfile
 from tools.ragdoll_bones import validate_avatar_zip
@@ -40,7 +40,7 @@ No compiler or Blender installation is required.
 3. Start SteamVR, then run Launch Portal VR.cmd from the Portal game folder.
 
 The installer copies the x86 runtime, OpenVR DLL, controller bindings,
-materials, and compiled Bowman body/arms/portal-gun models. Existing config
+materials, and compiled hyena body/hands/portal-gun models. Existing config
 values and comments are retained; missing settings receive shipped defaults.
 Back up an existing custom avatar or runtime before replacement.
 
@@ -49,7 +49,8 @@ rear opening for the wrist. The gun is uniformly scaled to 1.2 for the paw.
 Left-hand support is optional and seats the palm against the underside shell;
 release grip to resume independent tracking. Looking away no longer expires
 the support socket while the same gun remains equipped.
-The body retains 136 expression targets, QC eyes, and 12 jiggle bones.
+The body is the VRChat hyena at full resolution (no decimation) on the
+unchanged player skeleton, with eye attachments and 12 jiggle bones.
 Collision-only spring bones are retained during bone evaluation so death
 ragdolls receive valid transforms instead of crashing Portal's physics engine.
 
@@ -71,6 +72,11 @@ share Portal's linked-eye transform. Roomscale and stereo offsets stay in the
 correct space. This new crossing correction still needs headset confirmation.
 Wrist roll rotates props without triggering the native downward carry shift.
 
+Portal's own crosshair (the blue/orange brackets, last-placed pips with their
+pulse, and the centre dots) is drawn in each eye where the gun is aimed,
+rebuilt from Portal's client.dll. PortalCrosshair=false hides it;
+PortalCrosshairScale sets its size (0.25-4).
+
 Choose "VR: use left-handed controls" or "VR: use right-handed controls" in
 Portal's main/pause menu. The choice is saved. Left-handed mode mirrors gun,
 buttons and sticks; manual recenter is on the movement-stick click (right stick
@@ -88,6 +94,7 @@ an incorrect initial setup.
 This is a prerelease: compiled geometry, attachment, and regression checks
 passed. Wrist-twist carry stability was confirmed in an earlier headset test.
 Pickup accuracy, left-handed controller use and calibration need headset tests.
+The hyena avatar and the VR crosshair have not been tested in a headset yet.
 
 The included instrumental radio is derived from thecybercat's
 The Device has Been Modified v2 - HD Remaster:
