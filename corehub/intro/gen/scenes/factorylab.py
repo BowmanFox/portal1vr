@@ -373,7 +373,7 @@ def build_lab1(v, d):
     dk = bmat('r11_fl_ldark', (0.03, 0.03, 0.03)); br = bmat('r11_fl_lbrown', (0.25, 0.17, 0.11))
     box(v, det, o, (-420, -150, 90), (560, 150, 120), dk)
     box(v, det, o, (-420, -700, 88), (560, -150, 120), br)                # film 2998-3003: brown wood ceiling across the top
-    box(v, det, o, (-420, 150, 88), (560, 700, 120), br)
+    box(v, det, o, (-420, 150, 88), (560, 500, 120), br)                  # ends at world y 16200: inside the cell and the engine limit
     box(v, det, o, (-420, 90, -150), (560, 120, 90), dk)
     box(v, det, o, (-420, -150, -120), (560, 150, -90), dk)
     box(v, det, o, (-420, -120, -90), (560, -90, 90), dk)

@@ -500,13 +500,16 @@ def _iv(tab, y): return float(np.interp(y, [a for a, b in tab], [b for a, b in t
 
 
 def card_textures():
+    # One row per strip in a single atlas (the 2009 studiomdl allows at most 32 materials per model; one texture
+    # per strip plus the cover took 35). Rows are sampled at their centres and the atlas has no mipmaps, so a
+    # strip never picks up its neighbours.
     d = (np.arange(256) + 0.5) / 256 * CARD_W
+    img = np.zeros((len(CARD_ROWS) - 1, 256, 3))
     for k in range(len(CARD_ROWS) - 1):
         y = 0.5 * (CARD_ROWS[k] + CARD_ROWS[k + 1]); A = _iv(CARD_A, y); B = _iv(CARD_B, y); s = _iv(CARD_S, y)
-        I = B + (A - B) * np.exp(-np.maximum(d - 3.0, 0) / s)
-        img = np.repeat(np.repeat(I[None, :, None], 4, axis=0), 3, axis=2)
-        write_texture('corehub_intro/r11_cp_cardtex%d' % k, np.clip(img, 0, 255).astype(np.uint8), clamp=True)
-        mat('r11_cp_card%d' % k, (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_cardtex%d' % k, nocull=True)
+        img[k] = (B + (A - B) * np.exp(-np.maximum(d - 3.0, 0) / s))[:, None]
+    write_texture('corehub_intro/r11_cp_cardatlas', np.clip(img, 0, 255).astype(np.uint8), mips=False, clamp=True)
+    mat('r11_cp_card', (1.0, 1.0, 1.0), base='corehub_intro/r11_cp_cardatlas', nocull=True)
     rng = np.random.default_rng(11)
     v = 172 + 14 * _noise(rng, 128, 0.8, 0.8) + 8 * _noise(rng, 128, 4, 4)
     write_texture('corehub_intro/r11_cp_covertex', np.repeat(np.clip(v, 0, 255)[..., None], 3, axis=2).astype(np.uint8))
@@ -522,9 +525,9 @@ def rim_card(D=CARD_D):
     def P(dx, y, z=0.0): return V(-(y - 190.0) * k, -dx * k, z)
     for i in range(len(CARD_ROWS) - 1):
         ya, yb = CARD_ROWS[i], CARD_ROWS[i + 1]; ea, eb = _iv(CARD_EDGE, ya), _iv(CARD_EDGE, yb)
-        mt = 'r11_cp_card%d' % i
-        t1 = m.tri(mt, P(ea, ya), P(eb, yb), P(eb + CARD_W, yb), uv=[(0.0, 0.5), (0.0, 0.5), (1.0, 0.5)])
-        t2 = m.tri(mt, P(ea, ya), P(eb + CARD_W, yb), P(ea + CARD_W, ya), uv=[(0.0, 0.5), (1.0, 0.5), (1.0, 0.5)])
+        mt = 'r11_cp_card'; v = 1.0 - (i + 0.5) / (len(CARD_ROWS) - 1)   # studiomdl stores 1 - v
+        t1 = m.tri(mt, P(ea, ya), P(eb, yb), P(eb + CARD_W, yb), uv=[(0.0, v), (0.0, v), (1.0, v)])
+        t2 = m.tri(mt, P(ea, ya), P(eb + CARD_W, yb), P(ea + CARD_W, ya), uv=[(0.0, v), (1.0, v), (1.0, v)])
     # the cover: a wedge low on the object
     pts = [(14, 290), (30, 320), (48, 380), (60, 440), (12, 440), (12, 380), (13, 320)]
     def E(y): return _iv(CARD_EDGE, y)

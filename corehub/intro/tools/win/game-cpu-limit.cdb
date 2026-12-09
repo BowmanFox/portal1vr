@@ -1,0 +1,6 @@
+sxd av
+sxd eh
+sxe -c ".echo D3D9_LOADED; ~; gc" ld:d3d9.dll
+bp tier0+0x2be2 ".echo CPU_LIMIT_APPLIED; eb tier0+0x32765 04 04; gc"
+g
+q
