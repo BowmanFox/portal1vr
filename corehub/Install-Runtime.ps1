@@ -1,8 +1,10 @@
 param(
  [Parameter(Mandatory=$true)][string]$GameRoot,
- [string]$SourceDll=(Join-Path $PSScriptRoot '..\Release\d3d9.dll')
+ [string]$SourceDll=''
 )
 $ErrorActionPreference='Stop'
+# Windows PowerShell 5.1 leaves $PSScriptRoot empty inside parameter defaults.
+if(!$SourceDll){$SourceDll=Join-Path $PSScriptRoot '..\Release\d3d9.dll'}
 $root=(Resolve-Path -LiteralPath $GameRoot).Path
 $repo=Split-Path -Parent $PSScriptRoot
 # The Jul 28 2009 package (Portal_2\game) and the older Overwatch package both
@@ -48,6 +50,39 @@ foreach($item in $files.GetEnumerator()) {
  if($hash -ne (Get-FileHash -LiteralPath $item.Value -Algorithm SHA256).Hash){throw "Installed hash mismatch: $target"}
  $audit+=@{path=$item.Key;sha256=$hash}
 }
+# tier0 takes the processor count from GetSystemInfo, and the engine and tools
+# overrun fixed per-thread arrays on PCs with many logical CPUs (32: datacache.dll
+# crashes while loading a map). Three byte changes cap the physical and logical
+# counts at 4 right after GetCPUInformation fills them in: the epilogue at
+# 0x2be7 jumps to 25 bytes of .text padding at 0x250d0 (clamp, then the original
+# epilogue), and .text's virtual size grows to cover them. Restoring the backup
+# copy of bin\tier0.dll undoes it.
+function ConvertFrom-Hex([string]$hex){[byte[]]$out=for($i=0;$i -lt $hex.Length;$i+=2){[Convert]::ToByte($hex.Substring($i,2),16)};,$out}
+$tier0=Join-Path $root 'bin\tier0.dll'
+$tier0Builds=@{
+ 'A5FE7685D7B8FC68D1EE320D0D29DA6D25CF3BB1B706D127ECD4FC56C0DB3E81'='CDF97EA126C61383352F0DB9CE915784DE8FAF38C247B88E7BE88DA730F0918F' # Jul 28 2009
+ 'EF0DA9D93BA7CAC265DB82EBFF189C6568A121A366CE28D256772D4AB9579CF1'='FDA946020A5C3295A5D0E1C073F974483CFA0F6BE201CCD5730FEFC282093374' # Overwatch
+}
+$tier0Hash=(Get-FileHash -LiteralPath $tier0 -Algorithm SHA256).Hash
+if($tier0Builds.ContainsValue($tier0Hash)){
+ $tier0State='tier0.dll already patched'
+}elseif($tier0Builds.ContainsKey($tier0Hash)){
+ $bytes=[IO.File]::ReadAllBytes($tier0)
+ foreach($p in @(@(0x2be7,'5b8be55dc3','e9e4240200'),@(0x250d0,('00'*25),'807805047604c6400504807806047604c64006045b8be55dc3'),@(0x1e8,'be400200','e9400200'))){
+  $old=ConvertFrom-Hex $p[1];$new=ConvertFrom-Hex $p[2]
+  for($i=0;$i -lt $old.Length;$i++){if($bytes[$p[0]+$i] -ne $old[$i]){throw ('tier0.dll differs at 0x{0:x}' -f ($p[0]+$i))}}
+  [Array]::Copy($new,0,$bytes,$p[0],$new.Length)
+ }
+ $copy=Join-Path $backup 'bin\tier0.dll';New-Item -ItemType Directory -Force -Path (Split-Path $copy) | Out-Null;Copy-Item -LiteralPath $tier0 -Destination $copy
+ [IO.File]::WriteAllBytes($tier0,$bytes)
+ $tier0Hash=(Get-FileHash -LiteralPath $tier0 -Algorithm SHA256).Hash
+ if(!$tier0Builds.ContainsValue($tier0Hash)){Copy-Item -LiteralPath $copy -Destination $tier0 -Force;throw 'The tier0.dll patch produced an unexpected file; the original was put back.'}
+ $audit+=@{path='bin\tier0.dll';sha256=$tier0Hash;patch='CPU count capped at 4'}
+ $tier0State='tier0.dll patched (CPU count capped at 4)'
+}else{
+ $tier0State='tier0.dll left unchanged (unknown build)'
+ Write-Warning 'bin\tier0.dll is not a known 2009 Corehub build and was left unchanged. On PCs with many logical CPUs the game may crash while loading a map.'
+}
 New-Item -ItemType Directory -Force -Path $backup | Out-Null
 @{installed=$audit;backup=$backup;game=$root;build='Corehub 3916'} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $backup 'installation.json')
-Write-Output "Installed and verified $($files.Count) Corehub runtime files. Backup: $backup"
+Write-Output "Installed and verified $($files.Count) Corehub runtime files; $tier0State. Backup: $backup"

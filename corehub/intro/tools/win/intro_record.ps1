@@ -10,7 +10,8 @@ param(
     [double]$End = 134.4,
     [int]$Quality = 88,
     [string]$Bsp = '',
-    [string]$Director = ''
+    [string]$Director = '',
+    [switch]$UseCdb
 )
 $ErrorActionPreference = 'Stop'
 # The 2009 engine stops advancing while its window is in the background, so the run keeps the game in
@@ -92,13 +93,21 @@ try {
         $Width = [int]([Math]::Floor($Width * $k / 16) * 16); $Height = [int]([Math]::Floor($Height * $k / 10) * 10)
         "window fitted to the $($scr.Width)x$($scr.Height) screen: $Width x $Height"
     }
-    $idleWait = (Get-Date).AddMinutes(10)
-    while ([MovieFocus2]::IdleMs() -lt 60000 -and (Get-Date) -lt $idleWait) { Start-Sleep -Seconds 5 }
+    # Launch only while nobody is using the PC (the recording window takes the screen and plays no sound live:
+    # startmovie writes the sound to f.wav and the game runs slower than real time).
+    $idleWait = (Get-Date).AddHours(12)
+    while ([MovieFocus2]::IdleMs() -lt 60000) { if ((Get-Date) -gt $idleWait) { throw 'the PC was never idle for 60 s; not recording' }; Start-Sleep -Seconds 5 }
     "launch (pc idle $([int]([MovieFocus2]::IdleMs() / 1000)) s)"
     $env:SteamAppId = '380'; $env:SteamGameId = '380'
     $gameArgs = "-game corehub_intro -insecure -windowed -noborder -w $Width -h $Height -x 0 -y 0 -novid -condebug -conclearlog -ip 127.0.0.1 -port 27029 +mat_queue_mode 0 +maxplayers 1 +host_framerate $Fps +map corehub_intro"
-    # The 2009 tier0 counts every logical CPU (32 here) and overruns fixed per-thread arrays; cdb caps the count at 4 in memory.
-    Start-Process -FilePath 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x86\cdb.exe' -WorkingDirectory $runtime -WindowStyle Minimized -ArgumentList "-logo C:\home\claude\introbuild\game_cdb_$Prefix.log -cf C:\home\claude\hy\corehub\game-cpu-limit.cdb `"$exe`" $gameArgs"
+    # The 2009 tier0 counts every logical CPU and overruns fixed per-thread arrays on PCs with many (32 here).
+    # corehub/Install-Runtime.ps1 patches bin\tier0.dll to cap the count at 4; -UseCdb applies the same cap in memory
+    # to an unpatched tier0 instead.
+    if ($UseCdb) {
+        Start-Process -FilePath 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x86\cdb.exe' -WorkingDirectory $runtime -WindowStyle Minimized -ArgumentList "-logo C:\home\claude\introbuild\game_cdb_$Prefix.log -cf C:\home\claude\hy\corehub\game-cpu-limit.cdb `"$exe`" $gameArgs"
+    } else {
+        Start-Process -FilePath $exe -WorkingDirectory $runtime -ArgumentList $gameArgs
+    }
     $deadline = (Get-Date).AddHours(4)
     $seen = $false; $lastCount = -1; $stall = 0; $lastRef = $null
     do {

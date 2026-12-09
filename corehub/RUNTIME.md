@@ -18,7 +18,19 @@ every address the runtime hooks or reads, so the runtime and installer accept
 either hash. The Overwatch package's `hl2.wrap.exe` is no longer used.
 
 The installer backs up replaced runtime files and checks their installed SHA256
-hashes. Launch `hl2.exe` with `-corehubvr -tempcontent -insecure
+hashes.
+
+It also patches `bin\tier0.dll` (backup kept). The 2009 tier0 takes the
+processor count from GetSystemInfo, and the engine and tools overrun fixed
+per-thread arrays on PCs with many logical CPUs: with 32, `datacache.dll`
+crashes with an access violation while loading a map and the game hangs. The
+patch caps the physical and logical counts at 4 right after
+`GetCPUInformation` fills them in: the function epilogue at file offset 0x2be7
+jumps to 25 bytes of `.text` padding at 0x250d0 (two clamps, then the original
+epilogue), and `.text`'s virtual size is raised to cover them. It applies only
+to the two known tier0 builds (Jul 28 2009 `a5fe7685…` → `cdf97ea1…`,
+Overwatch `ef0da9d9…` → `fda94602…`); any other tier0 is left alone with a
+warning. Restore the backup copy to undo it. Launch `hl2.exe` with `-corehubvr -tempcontent -insecure
 +mat_queue_mode 0`. Use `-game bowman_singleplayer` for the original-colour Bowman
 profile, or `-game bowman_coop` for the co-op model profile. Install the separate
 Bowman asset package before using either profile.

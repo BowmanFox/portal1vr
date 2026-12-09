@@ -15,6 +15,8 @@ machine hard-coded at the top of each script (`GAME` = the folder with hl2.exe, 
 
 **CPU count.** The 2009 tier0 takes the processor count from GetSystemInfo and the engine and tools overrun fixed
 per-thread arrays on PCs with many logical CPUs (32 here: datacache.dll crashes while loading the map and the game
-hangs). Every tool and the game therefore run under cdb (Windows SDK debugger) with `compiler-cpu-limit.cdb` /
-`game-cpu-limit.cdb`, which cap the count at 4 in memory right after tier0 computes it (tier0+0x2be2, bytes at
-tier0+0x32765; `compiler_signature.py` checks tier0.dll first). No game file is changed.
+hangs). `corehub/Install-Runtime.ps1` patches `bin\tier0.dll` to cap the count at 4 (see `corehub/RUNTIME.md`), which
+fixes the game and every tool. On an unpatched tier0 the tools still run under cdb (Windows SDK debugger) with
+`compiler-cpu-limit.cdb`, and `intro_record.ps1 -UseCdb` starts the game under `game-cpu-limit.cdb`; both apply the
+same cap in memory right after tier0 computes it (tier0+0x2be2, bytes at tier0+0x32765; `compiler_signature.py`
+checks tier0.dll first).
