@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+"$basetexture" "models/props/turret_01"
+"$color" "[0.5208 0.5208 0.5208]"
+"$model" "1"
+}

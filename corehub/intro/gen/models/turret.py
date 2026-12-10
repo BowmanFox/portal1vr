@@ -252,6 +252,20 @@ def wings_x():
     return m
 
 
+STOCK_TOP = 68.1 - 37.8     # the stock turret's top above its eye
+
+
+def stock_turret_model(wires=0.0, prefix='r11_tu_st', tone=1.0):
+    """Dec 2026: the game's own turret (props/turret_01) in this frame (+Z up, eye toward -X, origin = the eye), with
+    the lifting wires above the head (film 2004-2030) when wires > 0"""
+    from lib.stock import stock_turret
+    m = stock_turret(prefix, light=(0.4, 0.3, 0.85), tone=tone)
+    if wires > 0:
+        for yy in (-1.2, 1.2):
+            m.box((-0.15, yy - 0.15, STOCK_TOP - 1.0), (0.15, yy + 0.15, STOCK_TOP + wires), 'r11_tu_twire')
+    return m
+
+
 def turret_model(open_=False, wires=0.0, width=None):
     m = Mesh()
     m.add(turret_shell(open_=open_, width=width))
@@ -658,11 +672,15 @@ def build():
     mat('r11_tu_twire', (0.55, 0.55, 0.56))
     write_texture('corehub_intro/r11_tu_glowtex', glow_sprite_texture(), clamp=True)
     mat('r11_tu_glowspr', (1.0, 1.0, 1.0), base='corehub_intro/r11_tu_glowtex', translucent=True, nocull=True)
-    save(turret_model(), 'r11_tu_turret')
-    save(turret_model(wires=120.0), 'r11_tu_turret_w')                  # (a wider shell 9.6 scored lower in 67.5-69.25)
+    save(stock_turret_model(), 'r11_tu_turret')                          # Dec 2026: stock turret_01
+    w = Mesh()                                                           # the wires alone (scenes/stockprops.py adds them to
+    for yy in (-1.2, 1.2):                                               # the game's turret)
+        w.box((-0.15, yy - 0.15, STOCK_TOP - 1.0), (0.15, yy + 0.15, STOCK_TOP + 120.0), 'r11_tu_twire')
+    save(w, 'r11_tu_twires')
+    save(stock_turret_model(wires=120.0), 'r11_tu_turret_w')                  # (a wider shell 9.6 scored lower in 67.5-69.25)
     save(turret_model(open_=True), 'r11_tu_turret_open')
     # the turret the scanner head holds (film 2156-2166, left of the head): hanging head-down, tilted, greyer
-    inv = Mesh(); inv.add(turret_model(), R=rot_x(180) @ rot_y(-25))
+    inv = Mesh(); inv.add(stock_turret_model(prefix='r11_tu_sti', tone=0.62), R=rot_x(180) @ rot_y(-25))   # stock turret, grey
     if os.environ.get('TU_HELDG', '1') == '1':          # film: the held shell is grey (in shadow), its eye side away
         ramp('r11_tu_tshg', (0.55, 0.55, 0.56), (0.36, 0.46, 0.57, 0.69, 0.82, 0.95))
         for t in inv.tris:

@@ -178,7 +178,13 @@ def shot_a(v, d):
     card([(0, 160), (330, 160), (330, 175), (0, 175)], 149.0, 'r11_sc_line', b)
     parts['bandL'] = clip_half(b.transform(offset=-img_pt(0, 0, 150.0) * np.array([0, 0, 1.0])), 1.0)
     # left: the cake, top facing the camera (reference = centre of its top)
-    ck = SM.cake(); ck.transform(offset=(0, 0, -14.0)); ck.transform(R=rot_y(-90))
+    # Dec 2026: the game's own cake (props/cake): body r 15.5 -> the film's 18.5 (x1.22), its top (stock z 14) where
+    # SM.cake()'s top was (z 14), axis +Z
+    from lib.stock import stock_as
+    ck = stock_as('models/props/cake/cake.mdl', 'r11_sc_scake', scale=1.22, pivot=(0.0, 0.0, 14.0), offset=(0.0, 0.0, 14.0), light=(0.3, -0.3, 0.9))
+    # the film (2225-2228) sees the cake top as an ellipse about 0.65 as tall as wide with a tall side below it: the axis
+    # tilted ~50 degrees from the view direction toward up (rot_y(-90) showed only the top, as a flat disc)
+    ck.transform(offset=(0, 0, -14.0)); ck.transform(R=rot_y(-40))
     parts['cake'] = ck
     # left: the scan head on its arm (three translucent yellow cones round a grey hub, white arm up out of the frame)
     # film 2233: cones 110-220 px wide at the bottom, the arm's segments 35-60 px wide coming down at x 40-130 (left of
@@ -473,7 +479,8 @@ def shaft_c(v, o):
     arm = Mesh().box((0.0, -10.0, -9.0), (C_WALL_R, 10.0, 9.0), 'r11_sc_white')     # film 2405: one arm, ~40 px wide
     prop(v, model('r11_sc_arm', arm), o + np.array([0.0, 0.0, hz - 30.0]), (0.0, C_HEAD['arm_angle'], 0.0), 'r11_sc_c_arm')
     # the cube falling ahead of the camera (own unlit model, moved and turned by Sc_Cube)
-    prop(v, model('r11_sc_cube', SM.cube(36.0)), o + np.array([0.0, 0.0, C_CUBE['z0']]), (20, 30, 10), 'r11_sc_c_cube')
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box)
+    prop(v, model('r11_sc_cube', stock_cube(36.0, 'r11_sc_scube', light=(0.35, -0.45, 0.82), tone=0.55)), o + np.array([0.0, 0.0, C_CUBE['z0']]), (20, 30, 10), 'r11_sc_c_cube')
     shell(v, o + np.array([-1000.0, -1000.0, C_FLOOR - 300.0]), o + np.array([1000.0, 1000.0, 1300.0]))
     return red
 

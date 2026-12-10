@@ -220,6 +220,18 @@ def pod():
     return m
 
 
+CP_BED_SCALE = (176.0 / 123.1, 80.0 / 54.2, 1.50)    # the stock bed (123.1 x 54.2 x 62, head +X) to the film's pod
+CP_BED_TONE = 1.0
+
+
+def stock_pod():
+    """the vault pod seen from above (film 3600-3631) as the game's own bed + glass cover, centred. The film shows the
+    cyan head end at the bottom of the picture (model -X, as pod()'s blue ring): the stock head (+X) turned 180."""
+    from lib.stock import stock_bed
+    b = stock_bed('r11_cp_sbed', scale=CP_BED_SCALE, light=(-0.2, 0.3, 0.93), tone=CP_BED_TONE, cover=True)
+    return b.transform(offset=(-2.75 * CP_BED_SCALE[0], 0.0, 0.0)).transform(R=rot_z(180))
+
+
 CRACK_LINES = [   # (width px, alpha level 0/1/2, [(px, py), ...]) traced from the film's cracked glass (3660)
     (14, 2, [(10, 222), (40, 227), (100, 240), (200, 252), (300, 255), (400, 250), (460, 240), (520, 232)]),   # bright rim streak
     (24, 0, [(0, 70), (60, 74), (120, 82), (180, 96), (230, 100), (290, 86)]),
@@ -579,7 +591,7 @@ def a2_backdrop(depth=20.0):
 
 def build():
     materials()
-    save(pod(), 'r11_cp_pod')
+    save(stock_pod(), 'r11_cp_pod')     # Dec 2026: the game's own relaxation bed and glass cover instead of pod()
     save(cracks(depth=9.0), 'r11_cp_crack')
     save(a2_backdrop(depth=9.6), 'r11_cp_a2bg')
     save(petal(), 'r11_cp_petal')

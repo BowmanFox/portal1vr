@@ -206,6 +206,19 @@ def pod_damage():
     return m
 
 
+OP_BED_SCALE = (1.072, 1.107, 1.09)    # stock bed (123.1 x 54.2 x 62) to the film's pod: length 132 along pod +Y, width 60
+OP_BED_TONE = 0.82
+
+
+def stock_pod_body():
+    """the game's relaxation bed in the pod frame: head (cyan lights, stock +X) toward pod +Y (front), centred on
+    the pod's long axis, base on z 0"""
+    from lib.stock import stock_bed
+    R = rot_z(90)
+    b = stock_bed('r11_op_sbed', scale=OP_BED_SCALE, light=tuple(R.T @ np.array(LIGHT_POD)), tone=OP_BED_TONE, cover=False)
+    return Mesh().add(b, R=R, offset=(0.0, -2.75 * OP_BED_SCALE[0], 0.0))
+
+
 def to_model(mesh):
     R, T = pod_frame()
     return Mesh().add(mesh, R=R, offset=T)
@@ -306,11 +319,15 @@ def fg_rounded_slab():
 
 def build():
     pod_materials(); slab_materials(); cube_materials(); housing_materials(); door_materials()
-    save(door(), 'r11_op_door')
+    from lib.stock import stock_as            # Dec 2026: the game's own round door (props/portaldoor): stock X -> Y, Y (up) -> Z,
+    # stock -Z (the lit face with the ") (" seam) -> +X, its 21.7 thickness behind x 0 like door()'s face; top arc r 64 -> 82
+    R = np.array([[0, 0, -1.0], [-1.0, 0, 0], [0, 1.0, 0]])
+    save(stock_as('models/props/portaldoor.mdl', 'r11_op_sdoor', scale=1.28, R=R, pivot=(0.0, 44.0, 0.0), offset=(-21.7, 0.0, 0.0),
+                  light=(0.6, 0.3, 0.7)), 'r11_op_door')
     save(housing(), 'p9_opening_housing_mesh_v1')
     build_small()
     save(opening_cube(), 'p9_opening_cube_metric_v3')
-    save(to_model(pod_body()), 'p9_opening_bed_body_metric_v4')
+    save(to_model(stock_pod_body()), 'p9_opening_bed_body_metric_v4')   # Dec 2026: the game's own bed (props/bed_body_reference)
     save(to_model(pod_cover()), 'p9_opening_bed_cover_metric_v4')
     save(to_model(pod_damage()), 'p9_opening_bed_damage_v5')
     save(slab(), 'p9_opening_slab_metric_v8')
@@ -321,6 +338,7 @@ def build():
 
 # ------------------------------------------------------------------------------------------------ cube on the pile (11-12.8 s, left edge)
 CUBE_S = 46.0
+OP_CUBE_TONE = 0.80     # $color on the stock texture, fitted to the film's mean over the cube
 CUBE_LIFT = 9.0          # world units up (the placement is tilted: pitch 327.5, yaw 171, roll 337.7)
 
 
@@ -331,11 +349,9 @@ def opening_cube():
     Rw = angle_matrix(327.468677, 171.00375, 337.703231)
     up = Rw.T @ np.array([0, 0, 1.0])
     # the cube's own light: the film lights it from the camera side and above (world), expressed in model coordinates
-    m = C.cube_mesh(CUBE_S, light=tuple(Rw.T @ np.array([0.45, -0.55, 0.70])))
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box) instead of the rebuilt one
+    m = stock_cube(CUBE_S, 'r11_op_scube', light=tuple(Rw.T @ np.array([0.45, -0.55, 0.70])), tone=OP_CUBE_TONE)
     m.transform(offset=up * CUBE_LIFT)
-    for t in m.tris:
-        if t.mat.startswith('cube_'):
-            t.mat = 'r11_op_' + t.mat
     return m
 
 
@@ -436,8 +452,9 @@ def wire():
 
 def build_small():
     bottle_materials()
-    save(bottle_front(), 'p9_bottle_front_v2')
-    save(bottle_back(), 'p9_bottle_back_v2')
+    from lib.stock import stock_as            # Dec 2026: the game's own water bottle (props/water_bottle), cap +Z, centred
+    save(stock_as('models/props/water_bottle/water_bottle.mdl', 'r11_op_sbf', scale=1.2, pivot=(0.0, 0.0, 3.85), light=(0.45, -0.55, 0.7), factors=(0.6, 0.75, 0.9, 1.0)), 'p9_bottle_front_v2')   # film: the front bottle is light
+    save(stock_as('models/props/water_bottle/water_bottle.mdl', 'r11_op_sbb', scale=1.33, pivot=(0.0, 0.0, 3.85), light=(0.45, -0.55, 0.7)), 'p9_bottle_back_v2')
     save(handset_back(), 'p9_handset_back_side_v3')
     save(handset_front(), 'p9_handset_front_v1')
     save(chip(5.5, 1), 'p9_joined_early_chip_0_v3')

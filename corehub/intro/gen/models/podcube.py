@@ -185,7 +185,8 @@ def build():
         if k == 'a2': save(ring(k, scale=A2_SCALE), 'r11_pc_ring_%s' % k)
         else: save(ring(k, outer=1.35 if k == 'a1' else 1.0), 'r11_pc_ring_%s' % k)
     save(ring('x', scale=92.0 / 61.06 * 1.0, depth=12.0), 'r11_pc_ring_xl')    # narrow dark collars (film 1424-1431)          # the junction's vertical tube (radius 92 inside 0.68 R)
-    save(cube(), 'r11_pc_cube')
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box)
+    save(stock_cube(2 * CUBE_H, 'r11_pc_scube', light=(0.4, -0.3, 0.85), tone=1.0, factors=(0.72, 0.82, 0.92, 1.0)), 'r11_pc_cube')   # film 1580-1616: near white
     save(pod(), 'r11_pc_pod')
 
 

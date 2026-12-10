@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+"$basetexture" "models/props/metal_box"
+"$color" "[0.43 0.43 0.43]"
+"$model" "1"
+}

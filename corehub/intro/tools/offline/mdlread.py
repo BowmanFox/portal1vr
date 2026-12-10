@@ -48,7 +48,7 @@ def read_model(mdl_path):
     # VTX
     vtx = open(base + '.dx90.vtx', 'rb').read()
     (tver, cache, mbs, mbt, mbv, chk, nlods, mrl, nbp, bpo) = struct.unpack_from('<iiHHiiiiii', vtx, 0)
-    tris = []
+    tris = []; skin_w = []
     for bp in range(numbodyparts):
         mo = bodypartindex + bp * 16
         _, nummodels, _, modelindex = struct.unpack_from('<4i', mdl, mo)
@@ -86,7 +86,8 @@ def read_model(mdl_path):
                         g = np.clip(g, 0, len(verts) - 1)
                         P = verts['p'][g]; N = verts['n'][g]; UV = verts['uv'][g]
                         for k in range(len(t3)): tris.append((material, P[k], N[k], UV[k]))
-    return dict(cdmaterials=cds, skins=skins, textures=textures, tris=tris, version=version)
+                        for k in range(len(t3)): skin_w.append((verts['b'][g[k]], verts['w'][g[k]], verts['nb'][g[k]]))
+    return dict(cdmaterials=cds, skins=skins, textures=textures, tris=tris, version=version, skin_w=skin_w)
 
 
 if __name__ == '__main__':

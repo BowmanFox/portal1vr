@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+"$basetexture" "models/props/door_01"
+"$color" "[0.68 0.68 0.68]"
+"$model" "1"
+}

@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+"$basetexture" "models/props/food_can/food_can"
+"$color" "[0.0927 0.0927 0.0927]"
+"$model" "1"
+}

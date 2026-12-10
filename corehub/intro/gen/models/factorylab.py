@@ -324,9 +324,13 @@ def build():
     save(lcollar1(), 'r11_fl_lcollar1')
     save(lcollar0(), 'r11_fl_lcollar0')
     save(lplate(), 'r11_fl_lplate')
-    save(cube(1.6), 'r11_fl_cube')     # round 4: a 64-unit cube (film 3044-3047: it sits on the pedestal at x 2250)
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box)
+    save(stock_cube(64.0, 'r11_fl_scube', light=(-0.3, 0.4, 0.85), tone=1.0), 'r11_fl_cube')     # round 4: a 64-unit cube (film 3044-3047: it sits on the pedestal at x 2250)
     save(turret(), 'r11_fl_turret')
     save(pedestal(), 'r11_fl_pedestal')
     save(ringstack(), 'r11_fl_ringstack')
     save(ringstack().transform(scale=2.3), 'r11_fl_ringstack2')
-    save(sphere(), 'r11_fl_sphere')
+    from lib.stock import stock_as            # Dec 2026: the game's own hover sphere (props_backstage/vacum_hover): red eye +X,
+    from lib.mesh import rot_x                # handles turned to the sides (roll 90), scaled to the film's r 68 shell
+    save(stock_as('models/props_backstage/vacum_hover.mdl', 'r11_fl_shov', scale=4.6, R=rot_x(90), pivot=(-2.95, 0.0, 0.25),
+                  offset=(1.6, 0.0, -4.6), light=(0.5, 0.3, 0.8)), 'r11_fl_sphere')

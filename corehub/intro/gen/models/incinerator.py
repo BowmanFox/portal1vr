@@ -529,16 +529,18 @@ def build():
     save(tcollar_open(TC_RO), 'r11_ic_tcollar_o')        # first tube
     mo = Mesh(); I.ring_x(mo, 0.0, 75.0, 92.0, 'r11_ic_tlight', n=12); I.ring_x(mo, 0.0, 60.0, 75.0, 'r11_ic_tband', n=12)
     save(mo, 'r11_ic_tcollar_m')        # the black mouth at the end of the final tube (light band about 72-90)
-    save(turret(TURRET_K, light=(0.6, 0.4, 0.7)), 'r11_ic_turret')     # the falling turret, seen from its back (film 3338-3420)
+    from lib.stock import stock_turret
+    save(stock_turret('r11_ic_stf', k=TURRET_K, light=(0.6, 0.4, 0.7)), 'r11_ic_turret')     # the falling turret, seen from its back (film 3338-3420)
     save(turret_open(TURRET_K), 'r11_ic_turret_open')                  # the turret again near the camera in the funnel (3430-3462)
     save(yfans(), 'r11_ic_yfans')
-    save(turret(TURRET_K_TOP), 'r11_ic_turret_top')         # the turret held above the white disc (film 3300-3336)
-    save(cube(CUBE_S), 'r11_ic_cube')
-    dc = cube(CUBE_S * 0.8)                                  # the falling debris cubes are dark in the film (3460-3490)
-    for t in dc.tris: t.mat = t.mat.replace('r11_ic_cubef', 'r11_ic_dk').replace('r11_ic_cubec', 'r11_ic_dk').replace('r11_ic_cubed', 'r11_ic_dk1')
-    save(dc, 'r11_ic_cube_s')
+    from lib.stock import stock_turret    # Dec 2026: the game's own turret (props/turret_01), eye frame as turret()
+    save(stock_turret('r11_ic_st', k=TURRET_K_TOP, light=(0.4, -0.5, 0.75)), 'r11_ic_turret_top')         # the turret held above the white disc (film 3300-3336)
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box)
+    save(stock_cube(CUBE_S, 'r11_ic_scube', light=(0.4, -0.5, 0.75), tone=1.0), 'r11_ic_cube')
+    save(stock_cube(CUBE_S * 0.8, 'r11_ic_sdcube', light=(0.4, -0.5, 0.75), tone=0.35), 'r11_ic_cube_s')   # dark in the film (3460-3490)
     db = Mesh().box((-22.0, -16.0, -14.0), (22.0, 16.0, 14.0), 'r11_ic_dk'); db.shade('r11_ic_dk', levels=4, light=(0.4, -0.5, 0.75))
     save(db, 'r11_ic_dbox')                                  # dark boxes / cans falling ahead of the camera (film 3354-3384)
     dcy = Mesh().tube((0, 0, -16.0), (0, 0, 16.0), 11.0, 'r11_ic_dk', n=12, caps=True); dcy.shade('r11_ic_dk', levels=4, light=(0.4, -0.5, 0.75))
-    save(dcy, 'r11_ic_dcan')
-    save(can(), 'r11_ic_can')
+    from lib.stock import stock_as            # Dec 2026: the game's own food can (props/food_can), centred, axis +Z
+    save(stock_as('models/props/food_can/food_can.mdl', 'r11_ic_sdcan', scale=3.4, light=(0.4, -0.5, 0.75), tone=0.35), 'r11_ic_dcan')   # dark in the film
+    save(stock_as('models/props/food_can/food_can.mdl', 'r11_ic_scan', scale=2.0, light=(0.4, -0.5, 0.75), tone=0.45), 'r11_ic_can')   # dim in the film like the old (0.40, 0.37, 0.35)

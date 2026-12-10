@@ -171,8 +171,8 @@ class ModelLib:
         for r in self.stock_roots:
             p = os.path.join(r, modelname)
             if not os.path.exists(p): continue
-            from mdlread import read_model
-            m = read_model(p)
+            from mdlpose import posed_model          # the engine draws a prop in its sequence's pose, not the VVD's
+            m = posed_model(p)
             fam = m['skins'][skin] if 0 <= skin < len(m['skins']) else (m['skins'][0] if m['skins'] else [])
             names = {}
             out = []
@@ -301,7 +301,7 @@ class Scene:
             if cls.startswith('prop_') and e['model']:
                 self.props.append(dict(cls=cls, name=name, model=e['model'].lower().replace('\\', '/'), skin=int(float(e['skin', '0'] or 0)),
                                        origin=parse_vec(e['origin', '0 0 0']), angles=parse_vec(e['angles', '0 0 0']),
-                                       scale=float(e['modelscale', '1'] or 1), tint=tint, parent=e['parentname', '']))
+                                       scale=float(e['modelscale', '1'] or 1) ** 2, tint=tint, parent=e['parentname', '']))          # the 2009 build applies modelscale twice (r11f)
 
     def finalize(self, model_dirs, stock_roots=(), mat_exists=None):
         """(re)instance every prop from the model sources found under model_dirs (QC + SMD), falling back to

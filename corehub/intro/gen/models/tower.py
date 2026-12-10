@@ -353,9 +353,12 @@ def save_interior(beams, k=1.0):
     ramp(PFX + '_turw', (0.85, 0.85, 0.84), (0.55, 0.8, 1.0))
     mat(PFX + '_turw2', (0.80, 0.80, 0.80))
     save(white_disc().transform(scale=0.9), PFX + '_wdisc')          # film 1830: disc radius ~27 px at ~730 units -> 43
-    save(turret().transform(scale=k * 1.3), PFX + '_turret')
+    from lib.stock import stock_as, TURRET      # Dec 2026: the game's own turret (props/turret_01): body centre (z 31) on the
+    from lib.mesh import rot_z                  # origin, eye toward -X, body (z 15..47) scaled to the old egg's 40.6
+    save(stock_as(TURRET, PFX + '_st', scale=k * 1.25, R=rot_z(-90), pivot=(-0.6, 0.0, 31.0), light=(-0.6, 0.3, 0.7)), PFX + '_turret')
     save(arm().transform(scale=k), PFX + '_arm')
-    cm = Mesh(); cm.box((-20, -20, -20), (20, 20, 20), PFX + '_dk'); cm.shade(PFX + '_dk', light=(-0.5, 0.4, 0.75)); save(cm, PFX + '_cube')
+    from lib.stock import stock_cube      # Dec 2026: the game's own cube (props/metal_box), dark as the film's silhouette
+    save(stock_cube(40.0, PFX + '_scube', light=(-0.5, 0.4, 0.75), tone=0.35), PFX + '_cube')
     save(diag_tube(1800.0).transform(scale=k), PFX + '_diag')
     save(diag_tube(1800.0), PFX + '_diag1')
     for i, L in enumerate(beams):

@@ -1,7 +1,8 @@
 """look at one custom model on its own: six views (four from around and above, from below, from the top) on a grey
 background, drawn with the model's own materials exactly as the preview draws them (unlit, back faces culled unless
 $nocull).   usage: modelview.py MODELNAME [--out file.jpg] [--size 320] [--angles "p y r"]
-   MODELNAME = name of a QC under gen/out/models-src (or any other model source folder), without extension."""
+   MODELVIEW_EXTRA = more model source folders (';'-separated).
+   MODELNAME = a stock model path (models/props/metal_box.mdl) or the name of a QC under gen/out/models-src (or any other model source folder), without extension."""
 import argparse, math, os, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
@@ -12,11 +13,11 @@ import preview as PV
 ap = argparse.ArgumentParser()
 ap.add_argument('name'); ap.add_argument('--out'); ap.add_argument('--size', type=int, default=320); ap.add_argument('--angles', default='0 0 0')
 a = ap.parse_args()
-vmf = 'world\n{\n\t"id" "1"\n\t"classname" "worldspawn"\n}\nentity\n{\n\t"id" "2"\n\t"classname" "prop_dynamic"\n\t"targetname" "m"\n\t"model" "models/corehub_intro/%s.mdl"\n\t"origin" "0 0 0"\n\t"angles" "%s"\n}\n' % (a.name, a.angles)
+vmf = 'world\n{\n\t"id" "1"\n\t"classname" "worldspawn"\n}\nentity\n{\n\t"id" "2"\n\t"classname" "prop_dynamic"\n\t"targetname" "m"\n\t"model" "%s"\n\t"origin" "0 0 0"\n\t"angles" "%s"\n}\n' % (a.name if a.name.startswith('models/') else 'models/corehub_intro/%s.mdl' % a.name, a.angles)
 tmp = tempfile.NamedTemporaryFile('w', suffix='.vmf', delete=False); tmp.write(vmf); tmp.close()
 sc = Scene(tmp.name); os.unlink(tmp.name)
 ml = MaterialLib(PV.MAT_ROOTS)
-sc.finalize(PV.MODEL_DIRS, stock_roots=PV.STOCK_ROOTS, mat_exists=lambda n: ml.idx.find(n + '.vmt') is not None)
+sc.finalize([d for d in os.environ.get('MODELVIEW_EXTRA', '').split(';') if d] + PV.MODEL_DIRS, stock_roots=PV.STOCK_ROOTS, mat_exists=lambda n: ml.idx.find(n + '.vmt') is not None)
 assert not sc.missing_models, 'no source for model %s' % a.name
 R = Renderer(sc, ml)
 V = np.concatenate([p['tris'].arrays()[0].reshape(-1, 3) for p in sc.dynamic['m']]).astype(np.float64) @ angle_matrix(*[float(x) for x in a.angles.split()]).T
